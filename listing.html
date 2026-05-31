@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rainier View Cedar Barrel — Sauna Spot</title>
+  <meta name="description" content="Book the Rainier View Cedar Barrel sauna in Ashford, WA. Sleeps 4, wood-fired, stunning mountain views. $120/hr with cold plunge included.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { padding-top: 70px; }
+
+    /* Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      grid-template-rows: repeat(2, 200px);
+      gap: 8px;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .gallery-main { grid-row: 1 / 3; }
+    .gallery-main img, .gallery-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 400ms ease;
+    }
+    .gallery-main:hover img, .gallery-thumb:hover img { transform: scale(1.03); }
+    .gallery-main, .gallery-thumb { overflow: hidden; cursor: pointer; position: relative; }
+    .gallery-thumb:last-child::after {
+      content: 'Show all photos';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+    .gallery-thumb:last-child:hover::after { opacity: 1; }
+
+    @media (max-width: 640px) {
+      .gallery-grid { grid-template-columns: 1fr; grid-template-rows: 240px; }
+      .gallery-main { grid-row: auto; }
+      .gallery-thumb { display: none; }
+    }
+
+    /* Booking widget */
+    .booking-widget {
+      position: sticky;
+      top: 90px;
+      background: white;
+      border: 1.5px solid #E7E5E4;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+    }
+
+    /* Date/time picker */
+    .date-box {
+      border: 1.5px solid #E7E5E4;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .date-row {
+      display: flex;
+      align-items: center;
+    }
+    .date-field {
+      flex: 1;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: background 150ms ease;
+    }
+    .date-field:hover { background: #FFF7ED; }
+    .date-divider { width: 1px; background: #E7E5E4; height: 100%; min-height: 52px; }
+    .date-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #1C1917; margin-bottom: 2px; }
+    .date-value { font-size: 0.85rem; color: #1C1917; font-weight: 500; }
+    .date-placeholder { font-size: 0.85rem; color: #A8A29E; }
+
+    /* Guest counter */
+    .counter-row { display: flex; align-items: center; justify-content: space-between; padding: 14px; border: 1.5px solid #E7E5E4; border-radius: 14px; }
+    .counter-btn { width: 32px; height: 32px; border: 1.5px solid #E7E5E4; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; background: white; transition: border-color 150ms, color 150ms; }
+    .counter-btn:hover { border-color: #F97316; color: #F97316; }
+    .counter-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Amenity grid */
+    .amenity-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .amenity-item { display: flex; align-items: center; gap: 12px; }
+    .amenity-icon { width: 40px; height: 40px; background: #FFF7ED; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* Reviews */
+    .review-card { padding: 20px 0; border-bottom: 1px solid #E7E5E4; }
+    .review-card:last-child { border-bottom: none; }
+
+    /* Price breakdown */
+    .price-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; color: #78716C; }
+    .price-row.total { font-size: 0.95rem; font-weight: 700; color: #1C1917; border-top: 1.5px solid #E7E5E4; padding-top: 14px; margin-top: 4px; }
+
+    /* Host card */
+    .host-card { display: flex; align-items: flex-start; gap: 16px; }
+
+    /* Rating breakdown */
+    .rating-bar { display: flex; align-items: center; gap: 10px; }
+    .bar-track { flex: 1; height: 5px; background: #E7E5E4; border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; background: #F97316; border-radius: 3px; }
+
+    /* Tabs (description / amenities / reviews) */
+    .detail-tabs { display: flex; gap: 4px; border-bottom: 2px solid #E7E5E4; margin-bottom: 28px; }
+    .detail-tab { padding: 10px 18px; font-size: 0.85rem; font-weight: 600; color: #78716C; cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -2px; transition: color 150ms; }
+    .detail-tab.active { color: #F97316; border-bottom-color: #F97316; }
+    .detail-tab:hover { color: #1C1917; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <header class="navbar" role="banner">
+    <a href="index.html" class="nav-logo" aria-label="Sauna Spot home">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <ellipse cx="17" cy="26" rx="9" ry="5.5" fill="#FED7AA"/>
+        <ellipse cx="17" cy="25" rx="7.5" ry="4.2" fill="#F97316"/>
+        <path d="M11 19 C10 15 13 11.5 11 7.5" stroke="#EA580C" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M17 17 C16 13 19 9.5 17 5.5" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <path d="M23 19 C24 15 21 11.5 23 7.5" stroke="#EA580C" stroke-width="2" stroke-linecap="round" fill="none"/>
+      </svg>
+      <span>Sauna Spot</span>
+    </a>
+    <nav aria-label="Main navigation"><ul class="nav-links">
+      <li><a href="browse.html">Browse</a></li>
+      <li><a href="#">List your sauna</a></li>
+    </ul></nav>
+    <div class="nav-actions">
+      <a href="#" class="btn-ghost">Sign in</a>
+      <a href="#" class="btn-primary">Sign up</a>
+    </div>
+  </header>
+
+  <main style="padding:28px 0 72px;">
+    <div class="max-w">
+
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" style="margin-bottom:20px;">
+        <ol style="display:flex;align-items:center;gap:6px;list-style:none;">
+          <li><a href="index.html" style="font-size:0.82rem;color:#78716C;text-decoration:underline;text-decoration-color:#E7E5E4;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">Home</a></li>
+          <li style="color:#A8A29E;" aria-hidden="true">›</li>
+          <li><a href="browse.html" style="font-size:0.82rem;color:#78716C;text-decoration:underline;text-decoration-color:#E7E5E4;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">Browse</a></li>
+          <li style="color:#A8A29E;" aria-hidden="true">›</li>
+          <li style="font-size:0.82rem;color:#1C1917;font-weight:600;" aria-current="page">Rainier View Cedar Barrel</li>
+        </ol>
+      </nav>
+
+      <!-- Title row -->
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap;">
+        <div>
+          <h1 style="font-family:'Lora',serif;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;color:#1C1917;margin-bottom:8px;line-height:1.2;">Rainier View Cedar Barrel Sauna</h1>
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+            <div class="rating" style="font-size:0.9rem;">
+              <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+              <span class="rating-score" style="font-size:0.9rem;">4.99</span>
+              <span class="rating-count" style="font-size:0.85rem;">(114 reviews)</span>
+            </div>
+            <span style="color:#A8A29E;" aria-hidden="true">·</span>
+            <span style="font-size:0.85rem;color:#1C1917;font-weight:600;text-decoration:underline;cursor:pointer;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#1C1917'">Ashford, WA</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;background:#FFF7ED;color:#F97316;font-size:0.75rem;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid #FED7AA;">
+              <svg width="9" height="9" viewBox="0 0 9 9" fill="#F97316" aria-hidden="true"><path d="M4.5 1l1 2.2 2.4.3-1.7 1.6.4 2.4L4.5 6.4 2.4 7.5l.4-2.4L1.1 3.5l2.4-.3z"/></svg>
+              Guest Favorite
+            </span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button style="display:flex;align-items:center;gap:6px;padding:9px 16px;border:1.5px solid #E7E5E4;border-radius:12px;background:white;cursor:pointer;font-size:0.82rem;font-weight:600;color:#1C1917;transition:border-color 150ms,color 150ms;" onmouseover="this.style.borderColor='#F97316';this.style.color='#F97316'" onmouseout="this.style.borderColor='#E7E5E4';this.style.color='#1C1917'" aria-label="Share this listing">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="11" cy="2.5" r="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="3" cy="7" r="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="11" cy="11.5" r="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M4.3 6.2l5.5-3M4.3 7.8l5.5 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            Share
+          </button>
+          <button style="display:flex;align-items:center;gap:6px;padding:9px 16px;border:1.5px solid #E7E5E4;border-radius:12px;background:white;cursor:pointer;font-size:0.82rem;font-weight:600;color:#1C1917;transition:border-color 150ms,color 150ms;" onmouseover="this.style.borderColor='#F97316';this.style.color='#F97316'" onmouseout="this.style.borderColor='#E7E5E4';this.style.color='#1C1917'" aria-label="Save to wishlist">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 13C7 13 1 9.5 1 5.5A3 3 0 017 5.5 3 3 0 0113 5.5c0 4-6 7.5-6 7.5z" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
+            Save
+          </button>
+        </div>
+      </div>
+
+      <!-- Photo gallery -->
+      <div class="gallery-grid" style="margin-bottom:36px;" role="img" aria-label="Photos of Rainier View Cedar Barrel Sauna">
+        <div class="gallery-main">
+          <div style="width:100%;height:100%;background:linear-gradient(135deg,#14532d,#16a34a,#86efac);" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=900&h=600&fit=crop&q=80" alt="Cedar barrel sauna exterior with Mt. Rainier in the background" loading="eager" onerror="this.style.display='none'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"/>
+        </div>
+        <div class="gallery-thumb">
+          <div style="width:100%;height:100%;background:linear-gradient(135deg,#4a1500,#b45309,#fbbf24);" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=450&h=250&fit=crop&q=75" alt="Sauna interior with hot stones and wooden benches" loading="lazy" onerror="this.style.display='none'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"/>
+        </div>
+        <div class="gallery-thumb">
+          <div style="width:100%;height:100%;background:linear-gradient(135deg,#0f172a,#334155,#94a3b8);" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1491555103944-7c647fd857e6?w=450&h=250&fit=crop&q=75" alt="Mountain views from the sauna deck at dusk" loading="lazy" onerror="this.style.display='none'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"/>
+        </div>
+      </div>
+
+      <!-- Two-column layout -->
+      <div style="display:grid;grid-template-columns:1fr 380px;gap:52px;align-items:start;">
+
+        <!-- ─── Left: Details ─── -->
+        <div>
+
+          <!-- Quick info row -->
+          <div style="display:flex;flex-wrap:wrap;gap:20px;padding-bottom:24px;border-bottom:1px solid #E7E5E4;margin-bottom:28px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 1.5C6.96 1.5 4.5 3.96 4.5 7c0 4.87 5.5 11.5 5.5 11.5s5.5-6.63 5.5-11.5c0-3.04-2.46-5.5-5.5-5.5zm0 7.25A2.25 2.25 0 1110 4a2.25 2.25 0 010 4.75z" fill="#F97316"/></svg>
+              <span style="font-size:0.88rem;color:#1C1917;">Ashford, WA · Near Mt. Rainier NP</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="8" r="5.5" stroke="#F97316" stroke-width="1.5" fill="none"/><path d="M3.5 18c0-3.59 2.91-6.5 6.5-6.5s6.5 2.91 6.5 6.5" stroke="#F97316" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+              <span style="font-size:0.88rem;color:#1C1917;">Up to <strong>4 guests</strong></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="#F97316" stroke-width="1.5" fill="none"/><path d="M10 5.5v5l3 2" stroke="#F97316" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <span style="font-size:0.88rem;color:#1C1917;">2hr minimum session</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 10l7-7 7 7v8H13v-5H7v5H3v-8z" stroke="#F97316" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>
+              <span style="font-size:0.88rem;color:#1C1917;">Cedar barrel · Wood-fired</span>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="detail-tabs" role="tablist">
+            <button class="detail-tab active" role="tab" aria-selected="true" id="tab-overview" aria-controls="panel-overview" onclick="switchTab('overview')">Overview</button>
+            <button class="detail-tab" role="tab" aria-selected="false" id="tab-amenities" aria-controls="panel-amenities" onclick="switchTab('amenities')">Amenities</button>
+            <button class="detail-tab" role="tab" aria-selected="false" id="tab-reviews" aria-controls="panel-reviews" onclick="switchTab('reviews')">Reviews (114)</button>
+          </div>
+
+          <!-- Overview panel -->
+          <div id="panel-overview" class="tab-content active" role="tabpanel" aria-labelledby="tab-overview">
+            <p style="font-size:0.95rem;color:#1C1917;line-height:1.75;margin-bottom:16px;">
+              This authentic Finnish-style cedar barrel sauna sits on 2.4 forested acres just 8 miles from the entrance to Mt. Rainier National Park. On clear days, the mountain fills the entire horizon from the outdoor viewing platform.
+            </p>
+            <p style="font-size:0.95rem;color:#78716C;line-height:1.75;margin-bottom:16px;">
+              The 6-person cedar barrel is wood-fired using locally sourced birch — the real deal. We pre-heat for 90 minutes before your session so it's ready at a proper 180°F when you arrive. Birch whisks (<em>vihta</em>), eucalyptus, and ladle are provided.
+            </p>
+            <p style="font-size:0.95rem;color:#78716C;line-height:1.75;margin-bottom:24px;">
+              After your sauna, cool down in the gravity-fed cold plunge fed by a mountain spring (year-round 48°F), or relax on the deck overlooking the valley. Thick robes, towels, and sandals are all included.
+            </p>
+
+            <!-- Host section -->
+            <div style="background:#FAFAF7;border-radius:16px;padding:20px;border:1px solid #E7E5E4;">
+              <h3 style="font-family:'Lora',serif;font-size:1rem;font-weight:600;color:#1C1917;margin-bottom:14px;">Meet your host</h3>
+              <div class="host-card">
+                <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#14532d,#16a34a);display:flex;align-items:center;justify-content:center;color:white;font-size:1.2rem;font-weight:700;flex-shrink:0;" aria-label="Host Mikael">M</div>
+                <div>
+                  <div style="font-weight:700;color:#1C1917;font-size:0.95rem;margin-bottom:2px;">Mikael Hämäläinen
+                    <span style="display:inline-flex;align-items:center;gap:4px;margin-left:8px;background:#FFF7ED;color:#F97316;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid #FED7AA;">
+                      <svg width="9" height="9" viewBox="0 0 9 9" fill="#F97316" aria-hidden="true"><path d="M4.5 1l1 2.2 2.4.3-1.7 1.6.4 2.4L4.5 6.4 2.4 7.5l.4-2.4L1.1 3.5l2.4-.3z"/></svg>
+                      Superhost
+                    </span>
+                  </div>
+                  <div style="font-size:0.82rem;color:#78716C;margin-bottom:8px;">Hosting since 2021 · 114 reviews · Response rate 100%</div>
+                  <p style="font-size:0.85rem;color:#78716C;line-height:1.6;">Finnish-American sauna enthusiast who built this barrel by hand. Grew up with saunas in Oulu and brought that culture to the PNW. Happy to share tips on proper löyly technique!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Amenities panel -->
+          <div id="panel-amenities" class="tab-content" role="tabpanel" aria-labelledby="tab-amenities">
+            <div class="amenity-grid">
+              <div class="amenity-item">
+                <div class="amenity-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 16V6a8 8 0 0112 0v10" stroke="#F97316" stroke-width="1.5" fill="none"/><path d="M2 16h16" stroke="#F97316" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                <div><div style="font-size:0.88rem;font-weight:600;color:#1C1917;">Cedar barrel sauna</div><div style="font-size:0.78rem;color:#78716C;">Finnish-style, 6-person</div></div>
+              </div>
+              <div class="amenity-item">
+                <div class="amenity-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 12c0-3.31 2.69-6 6-6s6 2.69 6 6" stroke="#F97316" stroke-width="1.5" fill="none"/><path d="M2 14h16" stroke="#F97316" stroke-width="1.5" stroke-linecap="round"/><path d="M10 8v4" stroke="#F97316" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                <div><div style="font-size:0.88rem;font-weight:600;color:#1C1917;">Wood-fired stove</div><div style="font-size:0.78rem;color:#78716C;">Local birch included</div></div>
+              </div>
+              <div class="amenity-item">
+                <div class="amenity-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="8" width="14" height="9" rx="2" stroke="#F97316" stroke-width="1.5" fill="none"/><path d="M7 8V6a3 3 0 016 0v2" stroke="#F97316" stroke-width="1.5" fill="none"/></svg></div>
+                <div><div style="font-size:0.88rem;font-weight:600;color:#1C1917;">Cold plunge tub</div><div style="font-size:0.78rem;color:#78716C;">48°F spring-fed, year-round</div></div>
+              </div>
+              <div class="amenity-item">
+                <div class="amenity-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 18c0-4.42 3.13-8 7-8s7 3.58 7 8" stroke="#F97316" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="10" cy="7" r="3.5" stroke="#F97316" stroke-width="1.5" fill="none"/></svg></div>
+                <div><div style="font-size:0.88rem;font-weight:600;color:#1C1917;">Private for your group</div><div style="font-size:0.78rem;color:#78716C;">Exclusive use during session</div></div>
+              </div>
+              <div class="amenity-item">
+                <div class="amenity-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3 L5 8 L5 17 L15 17 L15 8 Z" stroke="#F97316" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M8 17v-5h4v5" stroke="#F97316" stroke-width="1.5" fill="none"/></svg></div>
+                <div><div style="font-size:0.88rem;font-weight:600;color:#1C1917;">Changing room</div><div style="font-size:0.78rem;color:#78716C;">Private with bench storage</div></div>
+              </div>
+              <div class="amenity-item">
+                <div class="amenity-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 14c0-3.31 2.69-6 6-6s6 2.69 6 6" stroke="#F97316" stroke-width="1.5" fill="none"/><path d="M10 8V5M7 5l3-3 3 3" stroke="#F97316" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div style="font-size:0.88rem;font-weight:600;color:#1C1917;">Towels &amp; robes</div><div style="font-size:0.78rem;color:#78716C;">Plush towels for all guests</div></div>
+              </div>
+              <div class="amenity-item">
+                <div class="amenity-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="#F97316" stroke-width="1.5" fill="none"/><path d="M10 7v4l2.5 2.5" stroke="#F97316" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                <div><div style="font-size:0.88rem;font-weight:600;color:#1C1917;">Outdoor deck</div><div style="font-size:0.78rem;color:#78716C;">Rainier view, seating for 8</div></div>
+              </div>
+              <div class="amenity-item">
+                <div class="amenity-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 10l7-7 7 7v8H13v-4H7v4H3v-8z" stroke="#F97316" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg></div>
+                <div><div style="font-size:0.88rem;font-weight:600;color:#1C1917;">Free parking</div><div style="font-size:0.78rem;color:#78716C;">Gravel lot on property</div></div>
+              </div>
+              <div class="amenity-item">
+                <div class="amenity-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2C6.13 2 3 5.13 3 9c0 5.25 7 11 7 11s7-5.75 7-11c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1110 6.5a2.5 2.5 0 010 5z" stroke="#F97316" stroke-width="1.5" fill="none"/></svg></div>
+                <div><div style="font-size:0.88rem;font-weight:600;color:#1C1917;">Birch whisk (vihta)</div><div style="font-size:0.78rem;color:#78716C;">Eucalyptus oil included</div></div>
+              </div>
+              <div class="amenity-item">
+                <div class="amenity-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="#F97316" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="10" r="7" stroke="#F97316" stroke-width="1.5" fill="none"/></svg></div>
+                <div><div style="font-size:0.88rem;font-weight:600;color:#1C1917;">Pet-free property</div><div style="font-size:0.78rem;color:#78716C;">Allergen-free environment</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reviews panel -->
+          <div id="panel-reviews" class="tab-content" role="tabpanel" aria-labelledby="tab-reviews">
+            <!-- Overall rating -->
+            <div style="display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;background:#FAFAF7;border:1px solid #E7E5E4;border-radius:16px;padding:20px;margin-bottom:28px;">
+              <div style="text-align:center;">
+                <div style="font-family:'Lora',serif;font-size:3rem;font-weight:700;color:#1C1917;line-height:1;">4.99</div>
+                <div style="display:flex;gap:2px;justify-content:center;margin-top:4px;">
+                  <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+                </div>
+                <div style="font-size:0.75rem;color:#78716C;margin-top:3px;">114 reviews</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="rating-bar"><span style="font-size:0.78rem;color:#78716C;width:70px;flex-shrink:0;">Cleanliness</span><div class="bar-track"><div class="bar-fill" style="width:98%;"></div></div><span style="font-size:0.78rem;color:#1C1917;font-weight:600;width:28px;text-align:right;">4.9</span></div>
+                <div class="rating-bar"><span style="font-size:0.78rem;color:#78716C;width:70px;flex-shrink:0;">Experience</span><div class="bar-track"><div class="bar-fill" style="width:100%;"></div></div><span style="font-size:0.78rem;color:#1C1917;font-weight:600;width:28px;text-align:right;">5.0</span></div>
+                <div class="rating-bar"><span style="font-size:0.78rem;color:#78716C;width:70px;flex-shrink:0;">Location</span><div class="bar-track"><div class="bar-fill" style="width:96%;"></div></div><span style="font-size:0.78rem;color:#1C1917;font-weight:600;width:28px;text-align:right;">4.8</span></div>
+                <div class="rating-bar"><span style="font-size:0.78rem;color:#78716C;width:70px;flex-shrink:0;">Value</span><div class="bar-track"><div class="bar-fill" style="width:96%;"></div></div><span style="font-size:0.78rem;color:#1C1917;font-weight:600;width:28px;text-align:right;">4.8</span></div>
+              </div>
+            </div>
+
+            <!-- Individual reviews -->
+            <div class="review-card">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#FED7AA,#F97316);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.9rem;" aria-hidden="true">S</div>
+                <div><div style="font-weight:700;font-size:0.88rem;color:#1C1917;">Sarah M.</div><div style="font-size:0.75rem;color:#A8A29E;">May 2024</div></div>
+                <div class="rating" style="margin-left:auto;"><svg width="11" height="11" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg><span class="rating-score">5.0</span></div>
+              </div>
+              <p style="font-size:0.88rem;color:#1C1917;line-height:1.7;">Absolutely magical. Wood was hot, the cold plunge was perfectly icy, and the mountain view from the deck had us speechless. Mikael left a bottle of birch oil and full instructions — highly recommend for anyone who hasn't done a proper Finnish sauna before.</p>
+            </div>
+
+            <div class="review-card">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#BBF7D0,#16a34a);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.9rem;" aria-hidden="true">J</div>
+                <div><div style="font-weight:700;font-size:0.88rem;color:#1C1917;">Jake &amp; Emma T.</div><div style="font-size:0.75rem;color:#A8A29E;">April 2024</div></div>
+                <div class="rating" style="margin-left:auto;"><svg width="11" height="11" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg><span class="rating-score">5.0</span></div>
+              </div>
+              <p style="font-size:0.88rem;color:#1C1917;line-height:1.7;">We drove 3 hours from Portland and it was 100% worth it. Sauna was preheated to 185°F exactly as promised. Snow was still on Rainier, and going from the scorching barrel to the cold plunge with that view is a once-in-a-lifetime experience. Already planning to go back in winter.</p>
+            </div>
+
+            <div class="review-card">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#DBEAFE,#3B82F6);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.9rem;" aria-hidden="true">R</div>
+                <div><div style="font-weight:700;font-size:0.88rem;color:#1C1917;">Rachel K.</div><div style="font-size:0.75rem;color:#A8A29E;">March 2024</div></div>
+                <div class="rating" style="margin-left:auto;"><svg width="11" height="11" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg><span class="rating-score">5.0</span></div>
+              </div>
+              <p style="font-size:0.88rem;color:#1C1917;line-height:1.7;">Booked this for my partner's birthday. Towels, robes, and eucalyptus oil were all laid out — it felt like a luxury spa but so much more authentic. Mikael responded within minutes when I had a question about the check-in. The attention to detail is exceptional.</p>
+            </div>
+
+            <button class="btn-outline" style="margin-top:8px;font-size:0.85rem;padding:12px 24px;border-radius:12px;">Show all 114 reviews</button>
+          </div>
+
+          <!-- Location note (below tabs) -->
+          <div style="margin-top:32px;padding-top:28px;border-top:1px solid #E7E5E4;">
+            <h2 style="font-family:'Lora',serif;font-size:1.15rem;font-weight:600;color:#1C1917;margin-bottom:12px;">Where you'll be</h2>
+            <div style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-radius:16px;height:200px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;" role="img" aria-label="Map showing location near Ashford, WA">
+              <div style="text-align:center;">
+                <div style="width:40px;height:40px;background:#F97316;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2C6.96 2 4.5 4.46 4.5 7.5c0 4.87 5.5 10.5 5.5 10.5s5.5-5.63 5.5-10.5C15.5 4.46 13.04 2 10 2zm0 6.75A2.25 2.25 0 1110 4a2.25 2.25 0 010 4.75z" fill="white"/></svg></div>
+                <div style="font-size:0.85rem;font-weight:700;color:#1C1917;">Ashford, WA</div>
+                <div style="font-size:0.75rem;color:#78716C;margin-top:2px;">8 miles from Mt. Rainier NP entrance</div>
+              </div>
+            </div>
+            <p style="font-size:0.85rem;color:#78716C;margin-top:12px;line-height:1.65;">
+              Exact address provided after booking. The property is accessed via a paved road off Hwy 706. Parking for 4 vehicles. GPS works in this area.
+            </p>
+          </div>
+
+          <!-- Cancellation policy -->
+          <div style="margin-top:28px;padding-top:28px;border-top:1px solid #E7E5E4;">
+            <h2 style="font-family:'Lora',serif;font-size:1.15rem;font-weight:600;color:#1C1917;margin-bottom:12px;">Cancellation policy</h2>
+            <p style="font-size:0.88rem;color:#1C1917;font-weight:600;margin-bottom:4px;">Moderate — free cancellation until 48 hours before</p>
+            <p style="font-size:0.85rem;color:#78716C;line-height:1.65;">Cancel up to 48 hours before your session start time for a full refund. Cancellations within 48 hours receive a 50% refund. No refund for same-day cancellations.</p>
+          </div>
+
+        </div>
+
+        <!-- ─── Right: Booking widget ─── -->
+        <div>
+          <div class="booking-widget" role="complementary" aria-label="Book this sauna">
+            <!-- Price header -->
+            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px;">
+              <div>
+                <span style="font-family:'Lora',serif;font-size:1.6rem;font-weight:700;color:#1C1917;">$120</span>
+                <span style="font-size:0.88rem;color:#78716C;"> / hour</span>
+              </div>
+              <div class="rating">
+                <svg width="12" height="12" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+                <span class="rating-score" style="font-size:0.85rem;">4.99</span>
+                <span class="rating-count">(114)</span>
+              </div>
+            </div>
+
+            <!-- Instant book badge -->
+            <div style="display:inline-flex;align-items:center;gap:6px;background:#F0FDF4;border:1px solid #86EFAC;border-radius:8px;padding:5px 10px;margin-bottom:16px;">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 1l1 3h3l-2.5 1.8.9 3L6 7l-2.4 1.8.9-3L2 4h3z" fill="#16a34a"/></svg>
+              <span style="font-size:0.75rem;font-weight:700;color:#16a34a;">Instant book</span>
+            </div>
+
+            <!-- Date selection -->
+            <div class="date-box" style="margin-bottom:12px;">
+              <div class="date-row" role="group" aria-label="Session date and time">
+                <div class="date-field">
+                  <div class="date-label">Date</div>
+                  <div class="date-value" id="selected-date">Select date</div>
+                </div>
+                <div class="date-divider" aria-hidden="true"></div>
+                <div class="date-field">
+                  <div class="date-label">Start time</div>
+                  <select id="time-select" style="background:transparent;border:none;outline:none;font-size:0.85rem;color:#1C1917;font-family:'Raleway',sans-serif;cursor:pointer;padding:0;" aria-label="Select start time">
+                    <option value="">Select</option>
+                    <option>8:00 AM</option>
+                    <option>10:00 AM</option>
+                    <option>12:00 PM</option>
+                    <option>2:00 PM</option>
+                    <option>4:00 PM</option>
+                    <option>6:00 PM</option>
+                  </select>
+                </div>
+              </div>
+              <div style="border-top:1px solid #E7E5E4;">
+                <div class="date-row">
+                  <div class="date-field" style="flex:1;">
+                    <div class="date-label">Duration</div>
+                    <select id="duration-select" style="background:transparent;border:none;outline:none;font-size:0.85rem;color:#1C1917;font-family:'Raleway',sans-serif;cursor:pointer;padding:0;" aria-label="Select session duration" onchange="updateTotal()">
+                      <option value="2">2 hours ($240)</option>
+                      <option value="3">3 hours ($360)</option>
+                      <option value="4">4 hours ($480)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Guest counter -->
+            <div class="counter-row" style="margin-bottom:16px;" role="group" aria-label="Number of guests">
+              <div>
+                <div style="font-size:0.82rem;font-weight:700;color:#1C1917;">Guests</div>
+                <div style="font-size:0.78rem;color:#A8A29E;">Max 4</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:14px;">
+                <button class="counter-btn" id="dec-btn" onclick="changeGuests(-1)" aria-label="Decrease guests" disabled>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+                <span id="guest-count" style="font-size:1rem;font-weight:700;color:#1C1917;min-width:16px;text-align:center;" aria-live="polite">1</span>
+                <button class="counter-btn" id="inc-btn" onclick="changeGuests(1)" aria-label="Increase guests">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Price breakdown -->
+            <div style="background:#FAFAF7;border:1px solid #E7E5E4;border-radius:14px;padding:16px;margin-bottom:16px;">
+              <div class="price-row" style="margin-bottom:8px;"><span>$120 × 2 hours</span><span style="color:#1C1917;font-weight:600;" id="base-price">$240</span></div>
+              <div class="price-row" style="margin-bottom:8px;"><span>Service fee</span><span style="color:#1C1917;font-weight:600;">$24</span></div>
+              <div class="price-row total"><span>Total</span><span id="total-price">$264</span></div>
+            </div>
+
+            <!-- Book button -->
+            <a href="booking.html" class="btn-primary" style="width:100%;justify-content:center;border-radius:16px;padding:16px;font-size:1rem;">
+              Reserve — Book now
+            </a>
+
+            <p style="text-align:center;font-size:0.75rem;color:#A8A29E;margin-top:10px;">Free cancellation up to 48 hours before</p>
+
+            <!-- Safety info -->
+            <div style="display:flex;align-items:flex-start;gap:10px;margin-top:16px;padding:12px;background:#F0FDF4;border-radius:12px;border:1px solid #BBF7D0;">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0;margin-top:1px;" aria-hidden="true"><path d="M9 2L3 5v5c0 3.87 2.57 7.49 6 8.93C12.43 17.49 15 13.87 15 10V5L9 2z" stroke="#16a34a" stroke-width="1.5" fill="none"/><path d="M6.5 9l1.8 1.8L11.5 7" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div>
+                <div style="font-size:0.78rem;font-weight:700;color:#15803d;margin-bottom:1px;">$1M Guest Protection</div>
+                <div style="font-size:0.74rem;color:#16a34a;line-height:1.5;">Every booking includes Sauna Spot's liability coverage and 24/7 support.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick contact -->
+          <div style="margin-top:16px;background:white;border:1px solid #E7E5E4;border-radius:16px;padding:18px;text-align:center;">
+            <div style="font-size:0.82rem;font-weight:600;color:#1C1917;margin-bottom:8px;">Have questions?</div>
+            <button class="btn-outline" style="width:100%;border-radius:12px;padding:10px;font-size:0.82rem;justify-content:center;">
+              <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M13 2H2C1.45 2 1 2.45 1 3v9l3-3h9c.55 0 1-.45 1-1V3c0-.55-.45-1-1-1z" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linejoin="round"/></svg>
+              Message host
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Sticky bottom bar (mobile) -->
+  <div style="display:none;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #E7E5E4;padding:14px 20px;z-index:50;" id="mobile-book-bar">
+    <div style="display:flex;align-items:center;justify-content:space-between;max-width:480px;margin:0 auto;">
+      <div><span style="font-family:'Lora',serif;font-size:1.2rem;font-weight:700;color:#1C1917;">$120</span><span style="font-size:0.82rem;color:#78716C;"> / hr</span></div>
+      <a href="booking.html" class="btn-primary" style="border-radius:14px;padding:13px 28px;">Book now</a>
+    </div>
+  </div>
+
+  <script>
+    let guests = 1;
+    function changeGuests(delta) {
+      guests = Math.max(1, Math.min(4, guests + delta));
+      document.getElementById('guest-count').textContent = guests;
+      document.getElementById('dec-btn').disabled = guests <= 1;
+      document.getElementById('inc-btn').disabled = guests >= 4;
+    }
+
+    function updateTotal() {
+      const hours = parseInt(document.getElementById('duration-select').value) || 2;
+      const base = 120 * hours;
+      const fee = Math.round(base * 0.1);
+      document.getElementById('base-price').textContent = '$' + base;
+      document.getElementById('total-price').textContent = '$' + (base + fee);
+      // Update duration label in price row
+      document.querySelector('.price-row span:first-child').textContent = `$120 × ${hours} hours`;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.detail-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+      document.querySelectorAll('.tab-content').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('tab-' + tab).setAttribute('aria-selected','true');
+      document.getElementById('panel-' + tab).classList.add('active');
+    }
+
+    // Show mobile book bar on scroll
+    window.addEventListener('scroll', () => {
+      const bar = document.getElementById('mobile-book-bar');
+      if (window.innerWidth < 768) {
+        bar.style.display = window.scrollY > 300 ? 'block' : 'none';
+      }
+    });
+
+    // Responsive: hide right column on mobile, show book bar instead
+    function handleResize() {
+      const widget = document.querySelector('.booking-widget');
+      if (widget) widget.parentElement.style.display = window.innerWidth < 768 ? 'none' : '';
+    }
+    handleResize();
+    window.addEventListener('resize', handleResize);
+
+    // Simple date picker (inline text input for demo)
+    document.getElementById('selected-date').addEventListener('click', function() {
+      const dates = ['Jun 14, 2025','Jun 15, 2025','Jun 21, 2025','Jun 22, 2025','Jun 28, 2025'];
+      this.textContent = dates[Math.floor(Math.random() * dates.length)];
+      this.style.color = '#1C1917';
+      this.style.fontWeight = '500';
+    });
+  </script>
+</body>
+</html>

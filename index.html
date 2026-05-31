@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sauna Spot — Book Saunas in the Pacific Northwest</title>
+  <meta name="description" content="Find and book unique saunas across Washington, Oregon & British Columbia. Finnish steam, barrel saunas, float combos, and more.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Page-specific overrides */
+    body { padding-top: 0; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 600px;
+      max-height: 920px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    /* Search pill */
+    .search-pill {
+      background: white;
+      border-radius: 20px;
+      padding: 8px;
+      display: flex;
+      align-items: stretch;
+      box-shadow: 0 10px 48px rgba(0,0,0,0.22);
+      gap: 4px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .search-field {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 180ms ease;
+    }
+    .search-field:hover { background: #FFF7ED; }
+
+    .search-divider {
+      width: 1px;
+      background: #E7E5E4;
+      margin: 8px 0;
+      flex-shrink: 0;
+    }
+
+    .search-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #1C1917; }
+    .search-hint  { font-size: 0.82rem; color: #A8A29E; white-space: nowrap; }
+
+    /* Category grid */
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 640px) { .cat-grid { grid-template-columns: 1fr 1fr; } .cat-grid .cat-wide { grid-column: span 2; } }
+
+    .cat-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      cursor: pointer;
+    }
+    .cat-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 500ms ease;
+    }
+    .cat-card:hover img { transform: scale(1.06); }
+    .cat-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.12) 50%, transparent 100%);
+    }
+    .cat-label {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      padding: 20px;
+    }
+
+    /* Stats bar */
+    .stats-bar {
+      background: white;
+      border-top: 1px solid #E7E5E4;
+      border-bottom: 1px solid #E7E5E4;
+    }
+
+    /* How it works */
+    .step-icon {
+      width: 64px;
+      height: 64px;
+      background: #FFF7ED;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+
+    /* Testimonial */
+    .testimonial-card {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+    }
+
+    /* Host CTA section */
+    .host-cta {
+      background: #1C1917;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Listings grid */
+    .listings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    @media (max-width: 1024px) { .listings-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px)  { .listings-grid { grid-template-columns: 1fr; } }
+
+    /* CTA listing card */
+    .cta-card {
+      background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+      border: 1.5px solid #FED7AA;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.05);
+    }
+
+    /* Scroll bounce */
+    @keyframes scrollBounce {
+      0%, 100% { transform: translateY(0) translateX(-50%); }
+      50%       { transform: translateY(6px) translateX(-50%); }
+    }
+    .scroll-hint { animation: scrollBounce 1.8s ease-in-out infinite; }
+
+    /* Footer grid */
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
+    @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <header class="navbar" role="banner">
+    <a href="index.html" class="nav-logo" aria-label="Sauna Spot home">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <ellipse cx="17" cy="26" rx="9" ry="5.5" fill="#FED7AA"/>
+        <ellipse cx="17" cy="25" rx="7.5" ry="4.2" fill="#F97316"/>
+        <path d="M11 19 C10 15 13 11.5 11 7.5" stroke="#EA580C" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M17 17 C16 13 19 9.5 17 5.5" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <path d="M23 19 C24 15 21 11.5 23 7.5" stroke="#EA580C" stroke-width="2" stroke-linecap="round" fill="none"/>
+      </svg>
+      <span>Sauna Spot</span>
+    </a>
+
+    <nav aria-label="Main navigation">
+      <ul class="nav-links">
+        <li><a href="browse.html">Browse</a></li>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#host-cta">List your sauna</a></li>
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="btn-ghost" style="display:none;" id="nav-signin">Sign in</button>
+      <a href="#" class="btn-primary">Sign up</a>
+      <button class="btn-ghost" style="padding:8px;" aria-label="Open menu" id="mobile-menu-btn" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M3 6h14M3 10h14M3 14h14" stroke="#1C1917" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="hidden fixed inset-x-4 top-20 z-50 bg-white border border-[#E7E5E4] rounded-2xl shadow-xl p-5" role="dialog" aria-label="Mobile menu">
+    <nav>
+      <ul class="space-y-1">
+        <li><a href="browse.html" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-[#FFF7ED] text-sm font-medium text-[#1C1917] transition-colors">Browse saunas</a></li>
+        <li><a href="#how-it-works" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-[#FFF7ED] text-sm font-medium text-[#78716C] transition-colors" onclick="document.getElementById('mobile-menu').classList.add('hidden')">How it works</a></li>
+        <li><a href="#host-cta" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-[#FFF7ED] text-sm font-medium text-[#78716C] transition-colors">List your sauna</a></li>
+        <li class="pt-2 border-t border-[#E7E5E4] mt-2">
+          <a href="#" class="w-full btn-primary justify-center py-3 rounded-xl text-center block">Sign up free</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- ═══ HERO ═══ -->
+  <section class="hero" aria-label="Hero">
+    <!-- Background image with fallback gradient -->
+    <div class="absolute inset-0 bg-gradient-to-br from-[#1a0a00] via-[#3d1a00] to-[#7c3700]" aria-hidden="true"></div>
+    <img
+      class="hero-bg"
+      src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1920&h=1080&fit=crop&q=80"
+      alt=""
+      loading="eager"
+      aria-hidden="true"
+      onerror="this.style.display='none'"
+    />
+
+    <!-- Overlay -->
+    <div class="hero-overlay absolute inset-0" aria-hidden="true"></div>
+
+    <!-- Steam wisps -->
+    <div class="absolute bottom-0 left-0 right-0 h-56 pointer-events-none select-none" aria-hidden="true">
+      <div class="steam-wisp" style="position:absolute; left:10%; bottom:0;">
+        <svg width="22" height="110" viewBox="0 0 22 110" fill="none"><path d="M11,102 C15,83 6,65 13,47 C18,33 9,18 11,3" stroke="rgba(255,255,255,0.65)" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+      </div>
+      <div class="steam-wisp" style="position:absolute; left:24%; bottom:8px;">
+        <svg width="18" height="90" viewBox="0 0 18 90" fill="none"><path d="M9,83 C12,66 5,50 10,35 C14,23 7,12 9,2" stroke="rgba(255,255,255,0.5)" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+      </div>
+      <div class="steam-wisp" style="position:absolute; left:41%; bottom:16px;">
+        <svg width="28" height="140" viewBox="0 0 28 140" fill="none"><path d="M14,130 C20,105 7,82 17,60 C24,42 11,25 14,5" stroke="rgba(255,255,255,0.72)" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+      </div>
+      <div class="steam-wisp" style="position:absolute; left:59%; bottom:4px;">
+        <svg width="20" height="100" viewBox="0 0 20 100" fill="none"><path d="M10,92 C14,74 5,57 12,40 C17,27 8,14 10,2" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      </div>
+      <div class="steam-wisp" style="position:absolute; left:75%; bottom:20px;">
+        <svg width="24" height="120" viewBox="0 0 24 120" fill="none"><path d="M12,112 C17,90 7,70 14,52 C19,38 10,22 12,4" stroke="rgba(255,255,255,0.6)" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+      </div>
+      <div class="steam-wisp" style="position:absolute; left:88%; bottom:0;">
+        <svg width="16" height="80" viewBox="0 0 16 80" fill="none"><path d="M8,74 C11,59 5,45 9,32 C12,22 7,11 8,2" stroke="rgba(255,255,255,0.42)" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+      </div>
+    </div>
+
+    <!-- Hero content -->
+    <div class="relative z-10 text-center px-5" style="max-width:860px; margin:0 auto;">
+      <!-- Badge -->
+      <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.14); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.24); border-radius:999px; padding:7px 18px; margin-bottom:22px;">
+        <span style="width:7px;height:7px;border-radius:50%;background:#F97316;flex-shrink:0;"></span>
+        <span style="color:rgba(255,255,255,0.9);font-size:0.82rem;font-weight:500;">Pacific Northwest's #1 Sauna Marketplace</span>
+      </div>
+
+      <h1 style="font-family:'Lora',serif;font-size:clamp(2.4rem,6vw,4.5rem);font-weight:700;color:white;line-height:1.1;margin-bottom:18px;">
+        Find Your Perfect<br>
+        <em style="font-style:normal;color:#FED7AA;">Sauna Escape</em>
+      </h1>
+
+      <p style="color:rgba(255,255,255,0.78);font-size:1.1rem;font-weight:300;margin-bottom:36px;max-width:560px;margin-left:auto;margin-right:auto;line-height:1.65;">
+        Book unique saunas across Washington, Oregon &amp; British Columbia. Finnish steam, barrel saunas, and float combos await.
+      </p>
+
+      <!-- Search bar -->
+      <div class="search-pill">
+        <!-- Location -->
+        <div class="search-field" onclick="window.location='browse.html'" role="button" tabindex="0" aria-label="Search by location">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M9 1.5C6.1 1.5 3.75 3.85 3.75 6.75c0 4.5 5.25 9.75 5.25 9.75s5.25-5.25 5.25-9.75C14.25 3.85 11.9 1.5 9 1.5zm0 6.75A2.25 2.25 0 116.75 6 2.25 2.25 0 019 8.25z" fill="#F97316"/>
+          </svg>
+          <div>
+            <div class="search-label">Location</div>
+            <div class="search-hint">Where are you headed?</div>
+          </div>
+        </div>
+
+        <div class="search-divider" aria-hidden="true"></div>
+
+        <!-- Date -->
+        <div class="search-field" onclick="window.location='browse.html'" role="button" tabindex="0" aria-label="Select date">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <rect x="1.5" y="3" width="15" height="13.5" rx="2.5" stroke="#F97316" stroke-width="1.5" fill="none"/>
+            <path d="M5.25 1.5v3M12.75 1.5v3M1.5 7.5h15" stroke="#F97316" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="search-label">Date</div>
+            <div class="search-hint">Add dates</div>
+          </div>
+        </div>
+
+        <div class="search-divider" aria-hidden="true"></div>
+
+        <!-- Guests -->
+        <div class="search-field" onclick="window.location='browse.html'" role="button" tabindex="0" aria-label="Add guests">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <circle cx="9" cy="5.25" r="3.25" stroke="#F97316" stroke-width="1.5" fill="none"/>
+            <path d="M2.25 16.5c0-3.73 3.02-6.75 6.75-6.75s6.75 3.02 6.75 6.75" stroke="#F97316" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+          </svg>
+          <div>
+            <div class="search-label">Guests</div>
+            <div class="search-hint">Add guests</div>
+          </div>
+        </div>
+
+        <!-- Search CTA -->
+        <a href="browse.html" class="btn-primary" style="white-space:nowrap;border-radius:14px;padding:14px 24px;font-size:0.9rem;" aria-label="Find saunas">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+            <circle cx="6.5" cy="6.5" r="5" stroke="white" stroke-width="1.5" fill="none"/>
+            <path d="M11 11l2.5 2.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Find Saunas
+        </a>
+      </div>
+
+      <!-- Popular searches -->
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:18px;align-items:center;">
+        <span style="color:rgba(255,255,255,0.55);font-size:0.8rem;">Popular:</span>
+        <a href="browse.html" style="color:rgba(255,255,255,0.78);font-size:0.8rem;text-decoration:underline;text-decoration-color:rgba(255,255,255,0.3);" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.78)'">Seattle</a>
+        <span style="color:rgba(255,255,255,0.35);">·</span>
+        <a href="browse.html" style="color:rgba(255,255,255,0.78);font-size:0.8rem;text-decoration:underline;text-decoration-color:rgba(255,255,255,0.3);" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.78)'">Portland</a>
+        <span style="color:rgba(255,255,255,0.35);">·</span>
+        <a href="browse.html" style="color:rgba(255,255,255,0.78);font-size:0.8rem;text-decoration:underline;text-decoration-color:rgba(255,255,255,0.3);" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.78)'">Whistler</a>
+        <span style="color:rgba(255,255,255,0.35);">·</span>
+        <a href="browse.html" style="color:rgba(255,255,255,0.78);font-size:0.8rem;text-decoration:underline;text-decoration-color:rgba(255,255,255,0.3);" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.78)'">Olympic Peninsula</a>
+      </div>
+    </div>
+
+    <!-- Scroll cue -->
+    <div class="scroll-hint" style="position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;color:rgba(255,255,255,0.45);" aria-hidden="true">
+      <span style="font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;">Explore</span>
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ═══ STATS BAR ═══ -->
+  <div class="stats-bar">
+    <div class="max-w" style="padding-top:24px;padding-bottom:24px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 48px;">
+      <div style="text-align:center;">
+        <div style="font-family:'Lora',serif;font-size:1.6rem;font-weight:700;color:#1C1917;">340+</div>
+        <div style="font-size:0.8rem;color:#78716C;">Unique saunas</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-family:'Lora',serif;font-size:1.6rem;font-weight:700;color:#1C1917;">12,000+</div>
+        <div style="font-size:0.8rem;color:#78716C;">Happy guests</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-family:'Lora',serif;font-size:1.6rem;font-weight:700;color:#1C1917;">4.9 ★</div>
+        <div style="font-size:0.8rem;color:#78716C;">Average rating</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-family:'Lora',serif;font-size:1.6rem;font-weight:700;color:#1C1917;">WA · OR · BC</div>
+        <div style="font-size:0.8rem;color:#78716C;">3 regions covered</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CATEGORIES ═══ -->
+  <section style="padding:72px 0;" aria-labelledby="categories-heading">
+    <div class="max-w">
+      <div style="text-align:center;margin-bottom:48px;">
+        <div class="section-divider" style="margin:0 auto 14px;"></div>
+        <h2 id="categories-heading" style="font-family:'Lora',serif;font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:600;color:#1C1917;margin-bottom:10px;">Browse by Type</h2>
+        <p style="color:#78716C;font-size:1.05rem;max-width:480px;margin:0 auto;">From wood-fired Finnish traditions to float+sauna combos — find exactly what you're craving.</p>
+      </div>
+
+      <div class="cat-grid">
+        <!-- Finnish Traditional -->
+        <a href="browse.html" class="cat-card" aria-label="Browse 128 Finnish Traditional saunas">
+          <div style="width:100%;height:100%;background:linear-gradient(160deg,#1a0a00 0%,#7c2d00 45%,#d97706 100%);" aria-hidden="true">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0.18;">
+              <svg width="80" height="80" viewBox="0 0 80 80" fill="none"><path d="M40 60C40 60 16 46 16 30C16 20 24 12 40 12C56 12 64 20 64 30C64 46 40 60 40 60Z" fill="white"/></svg>
+            </div>
+          </div>
+          <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&h=450&fit=crop&q=80" alt="Traditional Finnish sauna interior with hot stones and wooden benches" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 500ms ease;" onerror="this.style.display='none'"/>
+          <div class="cat-overlay"></div>
+          <div class="cat-label">
+            <div style="font-family:'Lora',serif;font-size:1.2rem;font-weight:600;color:white;margin-bottom:3px;">Finnish Traditional</div>
+            <div style="font-size:0.78rem;color:rgba(255,255,255,0.72);">Wood-fired · Löyly steam</div>
+            <div style="font-size:0.72rem;color:#FED7AA;margin-top:5px;font-weight:600;">128 saunas →</div>
+          </div>
+        </a>
+
+        <!-- Barrel Outdoor -->
+        <a href="browse.html" class="cat-card" aria-label="Browse 94 Barrel saunas">
+          <div style="width:100%;height:100%;background:linear-gradient(160deg,#052e16 0%,#14532d 50%,#86efac 100%);" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=600&h=450&fit=crop&q=80" alt="Cedar barrel sauna in a Pacific Northwest forest" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 500ms ease;" onerror="this.style.display='none'"/>
+          <div class="cat-overlay"></div>
+          <div class="cat-label">
+            <div style="font-family:'Lora',serif;font-size:1.2rem;font-weight:600;color:white;margin-bottom:3px;">Barrel Sauna</div>
+            <div style="font-size:0.78rem;color:rgba(255,255,255,0.72);">Outdoor · Cedar · Lakeside</div>
+            <div style="font-size:0.72rem;color:#FED7AA;margin-top:5px;font-weight:600;">94 saunas →</div>
+          </div>
+        </a>
+
+        <!-- Float + Sauna (wide on mobile) -->
+        <a href="browse.html" class="cat-card cat-wide" aria-label="Browse 62 Float + Sauna experiences">
+          <div style="width:100%;height:100%;background:linear-gradient(160deg,#0c1a4a 0%,#1e40af 50%,#93c5fd 100%);" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=600&h=450&fit=crop&q=80" alt="Serene float tank and sauna wellness suite" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 500ms ease;" onerror="this.style.display='none'"/>
+          <div class="cat-overlay"></div>
+          <div class="cat-label">
+            <div style="font-family:'Lora',serif;font-size:1.2rem;font-weight:600;color:white;margin-bottom:3px;">Float + Sauna</div>
+            <div style="font-size:0.78rem;color:rgba(255,255,255,0.72);">Float tank · Cold plunge · Steam</div>
+            <div style="font-size:0.72rem;color:#FED7AA;margin-top:5px;font-weight:600;">62 saunas →</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FEATURED LISTINGS ═══ -->
+  <section style="padding-bottom:72px;" aria-labelledby="featured-heading">
+    <div class="max-w">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div class="section-divider" style="margin-bottom:14px;"></div>
+          <h2 id="featured-heading" style="font-family:'Lora',serif;font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:600;color:#1C1917;margin-bottom:6px;">Featured Saunas</h2>
+          <p style="color:#78716C;font-size:0.95rem;">Handpicked favorites across the Pacific Northwest</p>
+        </div>
+        <a href="browse.html" style="display:inline-flex;align-items:center;gap:6px;font-size:0.875rem;font-weight:700;color:#F97316;transition:color 200ms ease;" onmouseover="this.style.color='#EA580C'" onmouseout="this.style.color='#F97316'">
+          View all
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8h8M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="listings-grid">
+
+        <!-- Card 1 -->
+        <article class="listing-card">
+          <a href="listing.html" aria-label="Olympic Peninsula Wood-Fire sauna — $95/hour">
+            <div class="card-img-wrap">
+              <div style="position:absolute;inset:0;background:linear-gradient(135deg,#4a1500,#b45309,#fbbf24);" aria-hidden="true"></div>
+              <img src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=600&h=450&fit=crop&q=75" alt="Olympic Peninsula Wood-Fire sauna with mountain views" loading="lazy" onerror="this.style.display='none'"/>
+              <span class="card-badge">Finnish Traditional</span>
+              <button class="wishlist-btn" aria-label="Save Olympic Peninsula sauna to wishlist" onclick="event.preventDefault();this.querySelector('path').setAttribute('fill',this.querySelector('path').getAttribute('fill')==='#F97316'?'none':'#F97316')">
+                <svg width="14" height="13" viewBox="0 0 14 13" fill="none" aria-hidden="true"><path d="M7 12C7 12 1 8.5 1 4.5A3 3 0 017 4.5 3 3 0 0113 4.5c0 4-6 7.5-6 7.5z" stroke="#1C1917" stroke-width="1.3" fill="none"/></svg>
+              </button>
+            </div>
+            <div class="card-body">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                <h3 class="card-title">Olympic Peninsula Wood-Fire</h3>
+                <div class="rating" style="flex-shrink:0;">
+                  <svg width="11" height="11" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+                  <span class="rating-score">4.97</span>
+                  <span class="rating-count">(83)</span>
+                </div>
+              </div>
+              <p class="card-meta">Port Angeles, WA · Sleeps 8 · Waterfront</p>
+              <div class="card-tags">
+                <span class="tag tag-primary">Wood-fired</span>
+                <span class="tag tag-neutral">Cold plunge</span>
+                <span class="tag tag-neutral">Outdoor deck</span>
+              </div>
+              <div class="card-price">
+                <div><span class="price-main">$95</span><span class="price-unit"> / hr</span></div>
+                <span class="price-note">2hr min</span>
+              </div>
+            </div>
+          </a>
+        </article>
+
+        <!-- Card 2 — Guest Fav -->
+        <article class="listing-card">
+          <a href="listing.html" aria-label="Rainier View Cedar Barrel sauna — $120/hour">
+            <div class="card-img-wrap">
+              <div style="position:absolute;inset:0;background:linear-gradient(135deg,#14532d,#16a34a,#86efac);" aria-hidden="true"></div>
+              <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=600&h=450&fit=crop&q=75" alt="Cedar barrel sauna with Mt. Rainier views through evergreen forest" loading="lazy" onerror="this.style.display='none'"/>
+              <span class="card-badge">Barrel Sauna</span>
+              <span class="card-fav">Guest Fav</span>
+            </div>
+            <div class="card-body">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                <h3 class="card-title">Rainier View Cedar Barrel</h3>
+                <div class="rating" style="flex-shrink:0;">
+                  <svg width="11" height="11" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+                  <span class="rating-score">4.99</span>
+                  <span class="rating-count">(114)</span>
+                </div>
+              </div>
+              <p class="card-meta">Ashford, WA · Sleeps 4 · Mountain view</p>
+              <div class="card-tags">
+                <span class="tag tag-primary">Cedar barrel</span>
+                <span class="tag tag-neutral">Hot tub</span>
+                <span class="tag tag-neutral">Stars view</span>
+              </div>
+              <div class="card-price">
+                <div><span class="price-main">$120</span><span class="price-unit"> / hr</span></div>
+                <span class="price-note">2hr min</span>
+              </div>
+            </div>
+          </a>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="listing-card">
+          <a href="listing.html" aria-label="Pearl District Float Studio — $75/session">
+            <div class="card-img-wrap">
+              <div style="position:absolute;inset:0;background:linear-gradient(135deg,#0c1a4a,#1d4ed8,#93c5fd);" aria-hidden="true"></div>
+              <img src="https://images.unsplash.com/photo-1516912481808-3406841bd33c?w=600&h=450&fit=crop&q=75" alt="Serene float studio and sauna suite in Portland" loading="lazy" onerror="this.style.display='none'"/>
+              <span class="card-badge">Float + Sauna</span>
+              <button class="wishlist-btn" aria-label="Save Pearl District Float Studio to wishlist" onclick="event.preventDefault()">
+                <svg width="14" height="13" viewBox="0 0 14 13" fill="none" aria-hidden="true"><path d="M7 12C7 12 1 8.5 1 4.5A3 3 0 017 4.5 3 3 0 0113 4.5c0 4-6 7.5-6 7.5z" stroke="#1C1917" stroke-width="1.3" fill="none"/></svg>
+              </button>
+            </div>
+            <div class="card-body">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                <h3 class="card-title">Pearl District Float Studio</h3>
+                <div class="rating" style="flex-shrink:0;">
+                  <svg width="11" height="11" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+                  <span class="rating-score">4.92</span>
+                  <span class="rating-count">(247)</span>
+                </div>
+              </div>
+              <p class="card-meta">Portland, OR · Private suite · Urban</p>
+              <div class="card-tags">
+                <span class="tag tag-primary">Float tank</span>
+                <span class="tag tag-neutral">Infrared</span>
+                <span class="tag tag-neutral">Cold shower</span>
+              </div>
+              <div class="card-price">
+                <div><span class="price-main">$75</span><span class="price-unit"> / session</span></div>
+                <span class="price-note">90 min</span>
+              </div>
+            </div>
+          </a>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="listing-card">
+          <a href="listing.html" aria-label="Gorge Waterfront Sauna — $85/hour">
+            <div class="card-img-wrap">
+              <div style="position:absolute;inset:0;background:linear-gradient(135deg,#172554,#1e40af,#60a5fa);" aria-hidden="true"></div>
+              <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=450&fit=crop&q=75" alt="Sauna cabin overlooking the Columbia River Gorge" loading="lazy" onerror="this.style.display='none'"/>
+              <span class="card-badge">Finnish Traditional</span>
+              <button class="wishlist-btn" aria-label="Save Gorge Waterfront sauna to wishlist" onclick="event.preventDefault()">
+                <svg width="14" height="13" viewBox="0 0 14 13" fill="none" aria-hidden="true"><path d="M7 12C7 12 1 8.5 1 4.5A3 3 0 017 4.5 3 3 0 0113 4.5c0 4-6 7.5-6 7.5z" stroke="#1C1917" stroke-width="1.3" fill="none"/></svg>
+              </button>
+            </div>
+            <div class="card-body">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                <h3 class="card-title">Gorge Waterfront Sauna</h3>
+                <div class="rating" style="flex-shrink:0;">
+                  <svg width="11" height="11" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+                  <span class="rating-score">4.94</span>
+                  <span class="rating-count">(61)</span>
+                </div>
+              </div>
+              <p class="card-meta">Hood River, OR · Sleeps 6 · River access</p>
+              <div class="card-tags">
+                <span class="tag tag-primary">Electric stove</span>
+                <span class="tag tag-neutral">River plunge</span>
+              </div>
+              <div class="card-price">
+                <div><span class="price-main">$85</span><span class="price-unit"> / hr</span></div>
+                <span class="price-note">2hr min</span>
+              </div>
+            </div>
+          </a>
+        </article>
+
+        <!-- Card 5 -->
+        <article class="listing-card">
+          <a href="listing.html" aria-label="Whistler Snowfield Barrel sauna — $110/hour">
+            <div class="card-img-wrap">
+              <div style="position:absolute;inset:0;background:linear-gradient(135deg,#0f172a,#334155,#94a3b8);" aria-hidden="true"></div>
+              <img src="https://images.unsplash.com/photo-1491555103944-7c647fd857e6?w=600&h=450&fit=crop&q=75" alt="Barrel sauna with Whistler mountain snowfield in background" loading="lazy" onerror="this.style.display='none'"/>
+              <span class="card-badge">Barrel Sauna</span>
+              <button class="wishlist-btn" aria-label="Save Whistler Snowfield sauna to wishlist" onclick="event.preventDefault()">
+                <svg width="14" height="13" viewBox="0 0 14 13" fill="none" aria-hidden="true"><path d="M7 12C7 12 1 8.5 1 4.5A3 3 0 017 4.5 3 3 0 0113 4.5c0 4-6 7.5-6 7.5z" stroke="#1C1917" stroke-width="1.3" fill="none"/></svg>
+              </button>
+            </div>
+            <div class="card-body">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                <h3 class="card-title">Whistler Snowfield Barrel</h3>
+                <div class="rating" style="flex-shrink:0;">
+                  <svg width="11" height="11" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+                  <span class="rating-score">4.88</span>
+                  <span class="rating-count">(38)</span>
+                </div>
+              </div>
+              <p class="card-meta">Whistler, BC · Sleeps 6 · Ski-in/out</p>
+              <div class="card-tags">
+                <span class="tag tag-primary">Cedar barrel</span>
+                <span class="tag tag-neutral">Snow plunge</span>
+                <span class="tag tag-neutral">Mountain view</span>
+              </div>
+              <div class="card-price">
+                <div><span class="price-main">$110</span><span class="price-unit"> / hr</span></div>
+                <span class="price-note">2hr min</span>
+              </div>
+            </div>
+          </a>
+        </article>
+
+        <!-- CTA Card -->
+        <div class="cta-card">
+          <div style="width:56px;height:56px;background:#F97316;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+            <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M13 4v18M4 13h18" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </div>
+          <h3 style="font-family:'Lora',serif;font-size:1.15rem;font-weight:600;color:#1C1917;margin-bottom:8px;">List Your Sauna</h3>
+          <p style="font-size:0.85rem;color:#78716C;line-height:1.55;margin-bottom:20px;">Join 340+ hosts earning an average of <strong style="color:#1C1917;">$2,400/month</strong> on Sauna Spot.</p>
+          <a href="#host-cta" class="btn-primary" style="width:100%;justify-content:center;border-radius:12px;padding:12px 20px;">Start hosting</a>
+        </div>
+
+      </div>
+
+      <div style="margin-top:36px;text-align:center;">
+        <a href="browse.html" class="btn-outline" style="padding:14px 32px;border-radius:14px;font-size:0.9rem;">
+          Browse all 340+ saunas
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M4 7.5h7M7.5 4l3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ HOW IT WORKS ═══ -->
+  <section id="how-it-works" style="background:white;border-top:1px solid #E7E5E4;border-bottom:1px solid #E7E5E4;padding:80px 0;" aria-labelledby="how-heading">
+    <div class="max-w">
+      <div style="text-align:center;margin-bottom:56px;">
+        <div class="section-divider" style="margin:0 auto 14px;"></div>
+        <h2 id="how-heading" style="font-family:'Lora',serif;font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:600;color:#1C1917;margin-bottom:10px;">How Sauna Spot Works</h2>
+        <p style="color:#78716C;font-size:1.05rem;">Book your sauna in minutes. Relax for hours.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:40px;">
+        <!-- Step 1 -->
+        <div style="text-align:center;">
+          <div class="step-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <circle cx="14" cy="11" r="6" stroke="#F97316" stroke-width="2" fill="none"/>
+              <path d="M5 25c0-4.97 4.03-9 9-9s9 4.03 9 9" stroke="#F97316" stroke-width="2" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <div style="font-family:'Lora',serif;font-size:2.2rem;font-weight:700;color:#F97316;margin-bottom:12px;">01</div>
+          <h3 style="font-family:'Lora',serif;font-size:1.15rem;font-weight:600;color:#1C1917;margin-bottom:8px;">Search &amp; Filter</h3>
+          <p style="font-size:0.875rem;color:#78716C;line-height:1.65;">Browse by location, sauna type, capacity, and amenities. Use the map or list view to find your ideal spot.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div style="text-align:center;">
+          <div class="step-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect x="3" y="4" width="22" height="21" rx="3" stroke="#F97316" stroke-width="2" fill="none"/>
+              <path d="M9 2v4M19 2v4M3 11h22" stroke="#F97316" stroke-width="2" stroke-linecap="round"/>
+              <path d="M7.5 15.5h5M7.5 19.5h9" stroke="#F97316" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div style="font-family:'Lora',serif;font-size:2.2rem;font-weight:700;color:#F97316;margin-bottom:12px;">02</div>
+          <h3 style="font-family:'Lora',serif;font-size:1.15rem;font-weight:600;color:#1C1917;margin-bottom:8px;">Book Instantly</h3>
+          <p style="font-size:0.875rem;color:#78716C;line-height:1.65;">Pick your date, time &amp; session length. Most listings offer instant confirmation — no waiting for approval.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div style="text-align:center;">
+          <div class="step-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <path d="M14 3C9.03 3 5 7.03 5 12c0 5.5 9 17 9 17s9-11.5 9-17c0-4.97-4.03-9-9-9zm0 12a3 3 0 110-6 3 3 0 010 6z" stroke="#F97316" stroke-width="2" fill="none"/>
+            </svg>
+          </div>
+          <div style="font-family:'Lora',serif;font-size:2.2rem;font-weight:700;color:#F97316;margin-bottom:12px;">03</div>
+          <h3 style="font-family:'Lora',serif;font-size:1.15rem;font-weight:600;color:#1C1917;margin-bottom:8px;">Arrive &amp; Unwind</h3>
+          <p style="font-size:0.875rem;color:#78716C;line-height:1.65;">Receive check-in instructions in the app. Arrive, heat up, and let the stress melt away. Leave a review after.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TESTIMONIALS ═══ -->
+  <section style="padding:80px 0;" aria-labelledby="reviews-heading">
+    <div class="max-w">
+      <div style="text-align:center;margin-bottom:48px;">
+        <div class="section-divider" style="margin:0 auto 14px;"></div>
+        <h2 id="reviews-heading" style="font-family:'Lora',serif;font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:600;color:#1C1917;">What Guests Are Saying</h2>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;">
+        <!-- Testimonial 1 -->
+        <div class="testimonial-card">
+          <div style="display:flex;gap:3px;margin-bottom:12px;">
+            <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+          </div>
+          <blockquote style="font-family:'Lora',serif;font-style:italic;font-size:0.9rem;color:#1C1917;line-height:1.65;margin-bottom:18px;">"The Olympic Peninsula sauna was absolutely magical. Wood-fired, waterfront, and we had it entirely to ourselves. Already booked again for next month."</blockquote>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FED7AA,#F97316);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.85rem;" aria-hidden="true">S</div>
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:#1C1917;">Sarah M.</div>
+              <div style="font-size:0.75rem;color:#A8A29E;">Seattle, WA</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="testimonial-card">
+          <div style="display:flex;gap:3px;margin-bottom:12px;">
+            <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+          </div>
+          <blockquote style="font-family:'Lora',serif;font-style:italic;font-size:0.9rem;color:#1C1917;line-height:1.65;margin-bottom:18px;">"Drove up from Portland for the Rainier cedar barrel. Mountains were out, wood was hot, and the cold plunge afterward was transcendent. 10/10."</blockquote>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#BBF7D0,#16a34a);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.85rem;" aria-hidden="true">J</div>
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:#1C1917;">Jake T.</div>
+              <div style="font-size:0.75rem;color:#A8A29E;">Portland, OR</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 3 (Host) -->
+        <div class="testimonial-card">
+          <div style="display:flex;gap:3px;margin-bottom:12px;">
+            <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+          </div>
+          <blockquote style="font-family:'Lora',serif;font-style:italic;font-size:0.9rem;color:#1C1917;line-height:1.65;margin-bottom:18px;">"As a host, I earned more in 3 months on Sauna Spot than a whole year on other platforms. The team genuinely cares about sauna culture."</blockquote>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#DBEAFE,#3B82F6);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.85rem;" aria-hidden="true">A</div>
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:#1C1917;">Anna K. <span style="color:#F97316;font-size:0.72rem;">· Host</span></div>
+              <div style="font-size:0.75rem;color:#A8A29E;">Whistler, BC</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ HOST CTA ═══ -->
+  <section id="host-cta" class="host-cta" style="padding:88px 0;" aria-labelledby="host-heading">
+    <!-- Dot grid bg -->
+    <div style="position:absolute;inset:0;background-image:radial-gradient(circle,rgba(249,115,22,0.18) 1px,transparent 1px);background-size:28px 28px;" aria-hidden="true"></div>
+
+    <!-- Steam wisps on dark -->
+    <div style="position:absolute;bottom:0;left:0;right:0;height:100px;pointer-events:none;" aria-hidden="true">
+      <div class="steam-wisp" style="position:absolute;left:22%;bottom:0;">
+        <svg width="18" height="80" viewBox="0 0 18 80" fill="none"><path d="M9,74 C12,58 5,44 10,30 C14,19 7,10 9,2" stroke="rgba(249,115,22,0.35)" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+      </div>
+      <div class="steam-wisp" style="position:absolute;left:50%;bottom:0;">
+        <svg width="22" height="100" viewBox="0 0 22 100" fill="none"><path d="M11,92 C15,74 7,57 13,41 C17,28 9,15 11,2" stroke="rgba(249,115,22,0.3)" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      </div>
+      <div class="steam-wisp" style="position:absolute;left:77%;bottom:0;">
+        <svg width="16" height="70" viewBox="0 0 16 70" fill="none"><path d="M8,64 C11,51 5,38 9,27 C12,18 7,9 8,1" stroke="rgba(249,115,22,0.25)" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+      </div>
+    </div>
+
+    <div class="max-w" style="text-align:center;position:relative;">
+      <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(249,115,22,0.18);border:1px solid rgba(249,115,22,0.35);border-radius:999px;padding:6px 16px;margin-bottom:22px;">
+        <span style="color:#FED7AA;font-size:0.8rem;font-weight:500;">For sauna owners</span>
+      </div>
+
+      <h2 id="host-heading" style="font-family:'Lora',serif;font-size:clamp(2rem,4.5vw,3.2rem);font-weight:700;color:white;margin-bottom:14px;line-height:1.15;">
+        Turn Your Sauna Into<br>
+        <span style="color:#FED7AA;">Monthly Income</span>
+      </h2>
+
+      <p style="color:rgba(255,255,255,0.62);font-size:1.05rem;margin-bottom:32px;max-width:500px;margin-left:auto;margin-right:auto;line-height:1.65;">
+        Join 340+ hosts in WA, OR, and BC. Set your own hours, prices, and rules. We handle payments, insurance, and support.
+      </p>
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
+        <a href="#" class="btn-primary large">Start listing for free</a>
+        <a href="#how-it-works" class="btn-outline" style="border-color:rgba(255,255,255,0.3);color:rgba(255,255,255,0.8);padding:14px 28px;border-radius:14px;font-size:1rem;" onmouseover="this.style.borderColor='rgba(255,255,255,0.7)';this.style.color='white'" onmouseout="this.style.borderColor='rgba(255,255,255,0.3)';this.style.color='rgba(255,255,255,0.8)'">Learn more</a>
+      </div>
+
+      <p style="color:rgba(255,255,255,0.35);font-size:0.8rem;margin-top:16px;">No setup fee · Instant payouts · $2M liability coverage</p>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer" style="padding:56px 0 24px;" role="contentinfo">
+    <div class="max-w">
+      <div class="footer-grid" style="margin-bottom:48px;">
+        <!-- Brand -->
+        <div>
+          <a href="index.html" class="nav-logo" style="margin-bottom:14px;display:inline-flex;" aria-label="Sauna Spot home">
+            <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+              <ellipse cx="17" cy="26" rx="9" ry="5.5" fill="#FED7AA"/>
+              <ellipse cx="17" cy="25" rx="7.5" ry="4.2" fill="#F97316"/>
+              <path d="M11 19 C10 15 13 11.5 11 7.5" stroke="#EA580C" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <path d="M17 17 C16 13 19 9.5 17 5.5" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <path d="M23 19 C24 15 21 11.5 23 7.5" stroke="#EA580C" stroke-width="2" stroke-linecap="round" fill="none"/>
+            </svg>
+            <span style="font-family:'Lora',serif;font-size:1.1rem;font-weight:600;color:#1C1917;">Sauna Spot</span>
+          </a>
+          <p style="font-size:0.85rem;color:#78716C;line-height:1.65;margin-bottom:16px;max-width:220px;">The Pacific Northwest's marketplace for unique sauna experiences.</p>
+          <div style="display:flex;gap:8px;">
+            <a href="#" style="width:36px;height:36px;background:#F5F5F4;border-radius:9px;display:flex;align-items:center;justify-content:center;transition:background 200ms ease;" aria-label="Instagram" onmouseover="this.style.background='#FFF7ED'" onmouseout="this.style.background='#F5F5F4'">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5" stroke="#78716C" stroke-width="1.5"/><circle cx="8" cy="8" r="2.8" stroke="#78716C" stroke-width="1.5"/><circle cx="11.8" cy="4.2" r="0.7" fill="#78716C"/></svg>
+            </a>
+            <a href="#" style="width:36px;height:36px;background:#F5F5F4;border-radius:9px;display:flex;align-items:center;justify-content:center;transition:background 200ms ease;" aria-label="TikTok" onmouseover="this.style.background='#FFF7ED'" onmouseout="this.style.background='#F5F5F4'">
+              <svg width="14" height="16" viewBox="0 0 14 16" fill="none" aria-hidden="true"><path d="M9.5 1c.5 2.2 1.8 3.3 3 3.6v2.7c-1.1 0-2.2-.4-3-.9V12A4 4 0 012 8a4 4 0 014.3-4v2.8a1.25 1.25 0 00-1.3 1.2 1.25 1.25 0 001.3 1.2A1.25 1.25 0 007.5 8V1h2z" stroke="#78716C" stroke-width="1.2" fill="none" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Explore -->
+        <div>
+          <h4 style="font-size:0.85rem;font-weight:700;color:#1C1917;margin-bottom:16px;letter-spacing:0.02em;">Explore</h4>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+            <li><a href="browse.html" style="font-size:0.85rem;color:#78716C;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">Browse saunas</a></li>
+            <li><a href="browse.html" style="font-size:0.85rem;color:#78716C;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">Finnish traditional</a></li>
+            <li><a href="browse.html" style="font-size:0.85rem;color:#78716C;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">Barrel saunas</a></li>
+            <li><a href="browse.html" style="font-size:0.85rem;color:#78716C;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">Float + sauna</a></li>
+            <li><a href="browse.html" style="font-size:0.85rem;color:#78716C;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">Seattle area</a></li>
+            <li><a href="browse.html" style="font-size:0.85rem;color:#78716C;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">Portland area</a></li>
+          </ul>
+        </div>
+
+        <!-- Hosting -->
+        <div>
+          <h4 style="font-size:0.85rem;font-weight:700;color:#1C1917;margin-bottom:16px;letter-spacing:0.02em;">Hosting</h4>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+            <li><a href="#" style="font-size:0.85rem;color:#78716C;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">List your sauna</a></li>
+            <li><a href="#" style="font-size:0.85rem;color:#78716C;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">Host resources</a></li>
+            <li><a href="#" style="font-size:0.85rem;color:#78716C;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">Insurance &amp; coverage</a></li>
+            <li><a href="#" style="font-size:0.85rem;color:#78716C;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">Pricing guide</a></li>
+          </ul>
+        </div>
+
+        <!-- Company -->
+        <div>
+          <h4 style="font-size:0.85rem;font-weight:700;color:#1C1917;margin-bottom:16px;letter-spacing:0.02em;">Company</h4>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+            <li><a href="#" style="font-size:0.85rem;color:#78716C;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">About us</a></li>
+            <li><a href="#" style="font-size:0.85rem;color:#78716C;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">Blog</a></li>
+            <li><a href="#" style="font-size:0.85rem;color:#78716C;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">Safety</a></li>
+            <li><a href="#" style="font-size:0.85rem;color:#78716C;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">Help center</a></li>
+            <li><a href="#" style="font-size:0.85rem;color:#78716C;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">Privacy policy</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid #E7E5E4;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <p style="font-size:0.8rem;color:#A8A29E;">© 2024 Sauna Spot, LLC · Pacific Northwest, USA</p>
+        <p style="font-size:0.8rem;color:#A8A29E;">Made with warmth in Seattle, WA</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Show sign-in button on desktop
+    const signinBtn = document.getElementById('nav-signin');
+    if (window.innerWidth >= 768) signinBtn.style.display = 'block';
+    window.addEventListener('resize', () => {
+      signinBtn.style.display = window.innerWidth >= 768 ? 'block' : 'none';
+    });
+
+    // Close mobile menu on outside click
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.getElementById('mobile-menu-btn');
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

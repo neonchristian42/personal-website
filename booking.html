@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book — Rainier View Cedar Barrel · Sauna Spot</title>
+  <meta name="description" content="Complete your booking for the Rainier View Cedar Barrel sauna in Ashford, WA.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { padding-top: 70px; background: #FAFAF7; }
+
+    /* Progress steps */
+    .progress-bar { display: flex; align-items: center; gap: 0; }
+    .step { display: flex; align-items: center; gap: 8px; }
+    .step-circle {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 700;
+      flex-shrink: 0;
+      transition: all 200ms ease;
+    }
+    .step-circle.done { background: #F97316; color: white; }
+    .step-circle.active { background: #F97316; color: white; box-shadow: 0 0 0 4px rgba(249,115,22,0.2); }
+    .step-circle.pending { background: #E7E5E4; color: #A8A29E; }
+    .step-label { font-size: 0.8rem; font-weight: 600; color: #1C1917; }
+    .step-label.pending { color: #A8A29E; }
+    .step-connector { flex: 1; min-width: 24px; height: 2px; background: #E7E5E4; margin: 0 8px; }
+    .step-connector.done { background: #F97316; }
+
+    /* Form sections */
+    .form-section {
+      background: white;
+      border: 1px solid #E7E5E4;
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 16px;
+    }
+    .form-section-title {
+      font-family: 'Lora', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1C1917;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .form-section-num {
+      width: 28px; height: 28px;
+      background: #FFF7ED;
+      border: 1.5px solid #FED7AA;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 800;
+      color: #F97316;
+      flex-shrink: 0;
+    }
+
+    /* Calendar */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease;
+      font-weight: 500;
+    }
+    .cal-day:hover:not(.disabled):not(.selected) { background: #FFF7ED; color: #F97316; }
+    .cal-day.selected { background: #F97316; color: white; font-weight: 700; }
+    .cal-day.disabled { color: #D4D4D0; cursor: not-allowed; }
+    .cal-day.today { font-weight: 700; color: #F97316; border: 1.5px solid #FED7AA; }
+    .cal-day-header { text-align: center; font-size: 0.72rem; font-weight: 700; color: #A8A29E; text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 0; }
+
+    /* Time slots */
+    .time-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .time-slot {
+      padding: 10px 8px;
+      border: 1.5px solid #E7E5E4;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 150ms ease;
+      color: #1C1917;
+    }
+    .time-slot:hover { border-color: #F97316; color: #F97316; background: #FFF7ED; }
+    .time-slot.selected { border-color: #F97316; background: #F97316; color: white; }
+    .time-slot.unavailable { background: #F5F5F4; color: #D4D4D0; cursor: not-allowed; border-color: #F5F5F4; }
+
+    /* Add-ons */
+    .addon-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border: 1.5px solid #E7E5E4;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+    .addon-item:hover { border-color: #FED7AA; background: #FFF7ED; }
+    .addon-item.selected { border-color: #F97316; background: #FFF7ED; }
+    .addon-check {
+      width: 22px; height: 22px;
+      border: 2px solid #E7E5E4;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 150ms ease;
+      flex-shrink: 0;
+    }
+    .addon-item.selected .addon-check { border-color: #F97316; background: #F97316; }
+
+    /* Payment card input */
+    .card-input-group { position: relative; }
+    .card-input-group input { padding-right: 48px; }
+    .card-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); }
+
+    /* Order summary card */
+    .summary-card {
+      background: white;
+      border: 1.5px solid #E7E5E4;
+      border-radius: 24px;
+      padding: 24px;
+      position: sticky;
+      top: 90px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+    }
+
+    /* Confirmation screen */
+    .confirmation {
+      display: none;
+      text-align: center;
+      padding: 48px 24px;
+    }
+    .confirmation.show { display: block; }
+
+    @keyframes checkPop {
+      0%   { transform: scale(0); opacity: 0; }
+      70%  { transform: scale(1.2); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .check-circle { animation: checkPop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Grid layout */
+    .booking-layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .booking-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ NAVBAR (simplified) ═══ -->
+  <header class="navbar" role="banner">
+    <a href="index.html" class="nav-logo" aria-label="Sauna Spot home">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <ellipse cx="17" cy="26" rx="9" ry="5.5" fill="#FED7AA"/>
+        <ellipse cx="17" cy="25" rx="7.5" ry="4.2" fill="#F97316"/>
+        <path d="M11 19 C10 15 13 11.5 11 7.5" stroke="#EA580C" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M17 17 C16 13 19 9.5 17 5.5" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <path d="M23 19 C24 15 21 11.5 23 7.5" stroke="#EA580C" stroke-width="2" stroke-linecap="round" fill="none"/>
+      </svg>
+      <span>Sauna Spot</span>
+    </a>
+
+    <!-- Secure badge -->
+    <div style="display:flex;align-items:center;gap:6px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:7px 14px;">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1L2 3.5v4.2c0 2.88 2.16 5.57 5 6.3C9.84 13.27 12 10.58 12 7.7V3.5L7 1z" stroke="#16a34a" stroke-width="1.3" fill="none"/><path d="M5 7l1.5 1.5L9.5 5.5" stroke="#16a34a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span style="font-size:0.78rem;font-weight:700;color:#15803d;">Secure checkout</span>
+    </div>
+
+    <div>
+      <a href="listing.html" style="font-size:0.82rem;color:#78716C;display:inline-flex;align-items:center;gap:5px;transition:color 200ms ease;" onmouseover="this.style.color='#F97316'" onmouseout="this.style.color='#78716C'">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to listing
+      </a>
+    </div>
+  </header>
+
+  <main style="padding:28px 0 72px;">
+    <div class="max-w" style="max-width:1080px;">
+
+      <!-- Page heading + progress -->
+      <div style="margin-bottom:32px;">
+        <h1 style="font-family:'Lora',serif;font-size:clamp(1.5rem,3vw,2rem);font-weight:700;color:#1C1917;margin-bottom:20px;">Complete your booking</h1>
+
+        <!-- Progress steps -->
+        <div class="progress-bar" aria-label="Booking progress">
+          <div class="step">
+            <div class="step-circle done" aria-label="Step 1 complete">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6l2.5 2.5 5-5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <span class="step-label">Browse</span>
+          </div>
+          <div class="step-connector done" aria-hidden="true"></div>
+          <div class="step">
+            <div class="step-circle active" aria-label="Step 2: Book (current)">2</div>
+            <span class="step-label">Book</span>
+          </div>
+          <div class="step-connector" aria-hidden="true"></div>
+          <div class="step">
+            <div class="step-circle pending" aria-label="Step 3: Confirmation (upcoming)">3</div>
+            <span class="step-label pending">Confirm</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="booking-form-container">
+        <div class="booking-layout">
+
+          <!-- ─── Left: Form ─── -->
+          <div>
+
+            <!-- 1. Your trip -->
+            <div class="form-section" aria-labelledby="trip-heading">
+              <h2 class="form-section-title" id="trip-heading">
+                <span class="form-section-num">1</span>
+                Your trip
+              </h2>
+
+              <!-- Calendar -->
+              <div style="margin-bottom:20px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                  <div style="font-size:0.82rem;font-weight:700;color:#1C1917;">Select a date</div>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <button onclick="prevMonth()" style="width:30px;height:30px;border:1.5px solid #E7E5E4;border-radius:8px;background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color 150ms;" onmouseover="this.style.borderColor='#F97316'" onmouseout="this.style.borderColor='#E7E5E4'" aria-label="Previous month">
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M8 2L4 6l4 4" stroke="#1C1917" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <span id="cal-month" style="font-size:0.88rem;font-weight:700;color:#1C1917;min-width:120px;text-align:center;">June 2025</span>
+                    <button onclick="nextMonth()" style="width:30px;height:30px;border:1.5px solid #E7E5E4;border-radius:8px;background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color 150ms;" onmouseover="this.style.borderColor='#F97316'" onmouseout="this.style.borderColor='#E7E5E4'" aria-label="Next month">
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4 2l4 4-4 4" stroke="#1C1917" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="cal-grid" role="grid" aria-label="June 2025 calendar">
+                  <div class="cal-day-header" role="columnheader">Su</div>
+                  <div class="cal-day-header" role="columnheader">Mo</div>
+                  <div class="cal-day-header" role="columnheader">Tu</div>
+                  <div class="cal-day-header" role="columnheader">We</div>
+                  <div class="cal-day-header" role="columnheader">Th</div>
+                  <div class="cal-day-header" role="columnheader">Fr</div>
+                  <div class="cal-day-header" role="columnheader">Sa</div>
+                  <!-- Week 1 -->
+                  <div class="cal-day disabled" role="gridcell" aria-label="June 1, unavailable">1</div>
+                  <div class="cal-day disabled" role="gridcell" aria-label="June 2, unavailable">2</div>
+                  <div class="cal-day disabled" role="gridcell" aria-label="June 3, unavailable">3</div>
+                  <div class="cal-day disabled" role="gridcell" aria-label="June 4, unavailable">4</div>
+                  <div class="cal-day disabled" role="gridcell" aria-label="June 5, unavailable">5</div>
+                  <div class="cal-day disabled" role="gridcell" aria-label="June 6, unavailable">6</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 7, 2025')" role="gridcell" aria-label="June 7, available">7</div>
+                  <!-- Week 2 -->
+                  <div class="cal-day disabled" role="gridcell">8</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 9, 2025')" role="gridcell" aria-label="June 9, available">9</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 10, 2025')" role="gridcell" aria-label="June 10, available">10</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 11, 2025')" role="gridcell" aria-label="June 11, available">11</div>
+                  <div class="cal-day disabled" role="gridcell">12</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 13, 2025')" role="gridcell" aria-label="June 13, available">13</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 14, 2025')" role="gridcell" aria-label="June 14, available">14</div>
+                  <!-- Week 3 -->
+                  <div class="cal-day selected" onclick="selectDay(this,'Jun 15, 2025')" role="gridcell" aria-label="June 15, selected" aria-selected="true">15</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 16, 2025')" role="gridcell" aria-label="June 16, available">16</div>
+                  <div class="cal-day disabled" role="gridcell">17</div>
+                  <div class="cal-day disabled" role="gridcell">18</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 19, 2025')" role="gridcell" aria-label="June 19, available">19</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 20, 2025')" role="gridcell" aria-label="June 20, available">20</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 21, 2025')" role="gridcell" aria-label="June 21, available">21</div>
+                  <!-- Week 4 -->
+                  <div class="cal-day" onclick="selectDay(this,'Jun 22, 2025')" role="gridcell" aria-label="June 22, available">22</div>
+                  <div class="cal-day disabled" role="gridcell">23</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 24, 2025')" role="gridcell" aria-label="June 24, available">24</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 25, 2025')" role="gridcell" aria-label="June 25, available">25</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 26, 2025')" role="gridcell" aria-label="June 26, available">26</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 27, 2025')" role="gridcell" aria-label="June 27, available">27</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 28, 2025')" role="gridcell" aria-label="June 28, available">28</div>
+                  <!-- Week 5 -->
+                  <div class="cal-day" onclick="selectDay(this,'Jun 29, 2025')" role="gridcell" aria-label="June 29, available">29</div>
+                  <div class="cal-day" onclick="selectDay(this,'Jun 30, 2025')" role="gridcell" aria-label="June 30, available">30</div>
+                </div>
+              </div>
+
+              <!-- Time slots -->
+              <div style="margin-bottom:20px;">
+                <label style="display:block;font-size:0.82rem;font-weight:700;color:#1C1917;margin-bottom:10px;">Start time</label>
+                <div class="time-grid" role="group" aria-label="Available start times">
+                  <button class="time-slot unavailable" disabled aria-label="8:00 AM, unavailable">8:00 AM</button>
+                  <button class="time-slot" onclick="selectTime(this)" aria-label="10:00 AM, available">10:00 AM</button>
+                  <button class="time-slot selected" onclick="selectTime(this)" aria-label="12:00 PM, selected" aria-pressed="true">12:00 PM</button>
+                  <button class="time-slot unavailable" disabled aria-label="2:00 PM, unavailable">2:00 PM</button>
+                  <button class="time-slot" onclick="selectTime(this)" aria-label="4:00 PM, available">4:00 PM</button>
+                  <button class="time-slot" onclick="selectTime(this)" aria-label="6:00 PM, available">6:00 PM</button>
+                </div>
+              </div>
+
+              <!-- Duration + Guests -->
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <div>
+                  <label class="input-label" for="book-duration">Session length</label>
+                  <select id="book-duration" class="input-field" aria-label="Session duration" onchange="recalc()">
+                    <option value="2">2 hours — $240</option>
+                    <option value="3">3 hours — $360</option>
+                    <option value="4">4 hours — $480</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="input-label" for="book-guests">Guests (max 4)</label>
+                  <select id="book-guests" class="input-field" aria-label="Number of guests">
+                    <option value="1">1 guest</option>
+                    <option value="2">2 guests</option>
+                    <option value="3">3 guests</option>
+                    <option value="4" selected>4 guests</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Add-ons -->
+            <div class="form-section" aria-labelledby="addons-heading">
+              <h2 class="form-section-title" id="addons-heading">
+                <span class="form-section-num">2</span>
+                Enhance your experience
+              </h2>
+
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="addon-item selected" onclick="toggleAddon(this,15)" role="checkbox" aria-checked="true" tabindex="0" aria-label="Birch whisk bundle — $15">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <div style="width:40px;height:40px;background:#FFF7ED;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2c-4 4-6 6-6 10a6 6 0 0012 0c0-4-2-6-6-10z" stroke="#F97316" stroke-width="1.5" fill="none"/><path d="M10 2v16" stroke="#F97316" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    </div>
+                    <div>
+                      <div style="font-size:0.88rem;font-weight:700;color:#1C1917;">Birch whisk bundle</div>
+                      <div style="font-size:0.78rem;color:#78716C;">2 fresh vihta + eucalyptus oil</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <span style="font-size:0.88rem;font-weight:700;color:#1C1917;">+$15</span>
+                    <div class="addon-check">
+                      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2 5l2 2 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="addon-item" onclick="toggleAddon(this,25)" role="checkbox" aria-checked="false" tabindex="0" aria-label="Charcuterie board — $25">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <div style="width:40px;height:40px;background:#FFF7ED;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><ellipse cx="10" cy="13" rx="7" ry="4" stroke="#F97316" stroke-width="1.5" fill="none"/><path d="M7 9c0-1.66 1.34-3 3-3s3 1.34 3 3" stroke="#F97316" stroke-width="1.5" fill="none"/></svg>
+                    </div>
+                    <div>
+                      <div style="font-size:0.88rem;font-weight:700;color:#1C1917;">Charcuterie board</div>
+                      <div style="font-size:0.78rem;color:#78716C;">Local cheeses, meats, and fruit</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <span style="font-size:0.88rem;font-weight:700;color:#1C1917;">+$25</span>
+                    <div class="addon-check"></div>
+                  </div>
+                </div>
+
+                <div class="addon-item" onclick="toggleAddon(this,18)" role="checkbox" aria-checked="false" tabindex="0" aria-label="Sauna meditation audio — $18">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <div style="width:40px;height:40px;background:#FFF7ED;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="#F97316" stroke-width="1.5" fill="none"/><path d="M8 7l5 3-5 3V7z" stroke="#F97316" stroke-width="1.3" fill="none" stroke-linejoin="round"/></svg>
+                    </div>
+                    <div>
+                      <div style="font-size:0.88rem;font-weight:700;color:#1C1917;">Nordic meditation audio</div>
+                      <div style="font-size:0.78rem;color:#78716C;">Bluetooth speaker + curated playlist</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <span style="font-size:0.88rem;font-weight:700;color:#1C1917;">+$18</span>
+                    <div class="addon-check"></div>
+                  </div>
+                </div>
+
+                <div class="addon-item" onclick="toggleAddon(this,45)" role="checkbox" aria-checked="false" tabindex="0" aria-label="Photography session — $45">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <div style="width:40px;height:40px;background:#FFF7ED;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="6" width="16" height="12" rx="2.5" stroke="#F97316" stroke-width="1.5" fill="none"/><circle cx="10" cy="12" r="3" stroke="#F97316" stroke-width="1.5" fill="none"/><path d="M7 6l1.5-2h3L13 6" stroke="#F97316" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <div>
+                      <div style="font-size:0.88rem;font-weight:700;color:#1C1917;">Photography session</div>
+                      <div style="font-size:0.78rem;color:#78716C;">30-min shoot, 20 edited photos</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <span style="font-size:0.88rem;font-weight:700;color:#1C1917;">+$45</span>
+                    <div class="addon-check"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Your info -->
+            <div class="form-section" aria-labelledby="info-heading">
+              <h2 class="form-section-title" id="info-heading">
+                <span class="form-section-num">3</span>
+                Your information
+              </h2>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <div>
+                  <label class="input-label" for="first-name">First name</label>
+                  <input id="first-name" type="text" class="input-field" placeholder="Alex" autocomplete="given-name" required/>
+                </div>
+                <div>
+                  <label class="input-label" for="last-name">Last name</label>
+                  <input id="last-name" type="text" class="input-field" placeholder="Thompson" autocomplete="family-name" required/>
+                </div>
+                <div style="grid-column:span 2;">
+                  <label class="input-label" for="email">Email address</label>
+                  <input id="email" type="email" class="input-field" placeholder="alex@email.com" autocomplete="email" required/>
+                </div>
+                <div style="grid-column:span 2;">
+                  <label class="input-label" for="phone">Phone number</label>
+                  <input id="phone" type="tel" class="input-field" placeholder="+1 (555) 000-0000" autocomplete="tel"/>
+                </div>
+              </div>
+
+              <div style="margin-top:16px;padding:14px;background:#FFF7ED;border-radius:12px;border:1px solid #FED7AA;">
+                <label class="input-label" for="notes" style="margin-bottom:6px;">Note to host (optional)</label>
+                <textarea id="notes" class="input-field" rows="3" placeholder="e.g. We're celebrating a birthday, any tips on getting the most out of the sauna?" style="resize:vertical;min-height:70px;" aria-label="Message to host"></textarea>
+              </div>
+            </div>
+
+            <!-- 4. Payment -->
+            <div class="form-section" aria-labelledby="payment-heading">
+              <h2 class="form-section-title" id="payment-heading">
+                <span class="form-section-num">4</span>
+                Payment
+              </h2>
+
+              <!-- Payment method tabs -->
+              <div style="display:flex;gap:8px;margin-bottom:20px;" role="tablist" aria-label="Payment methods">
+                <button class="filter-pill active" id="pm-card" onclick="switchPayment('card',this)" role="tab" aria-selected="true">
+                  <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true"><rect x="0.5" y="0.5" width="13" height="9" rx="2" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M0.5 3.5h13" stroke="currentColor" stroke-width="1.2"/></svg>
+                  Card
+                </button>
+                <button class="filter-pill" id="pm-apple" onclick="switchPayment('apple',this)" role="tab" aria-selected="false">
+                  <svg width="12" height="14" viewBox="0 0 12 14" fill="none" aria-hidden="true"><path d="M8.5 1c0 1.5-1 2.5-2 3C5 4 4 3 4.5 1.5 5 .5 7.5 0 8.5 1z" fill="currentColor"/><path d="M10.5 10c-.5 1-.8 1.5-1.5 2.5C8 14 7 14 6 13.5s-1.5-.5-2.5 0C2.5 14 1.5 14 1 12.5 .5 11 0 9.5 0 8c0-3 2-4.5 4-4.5.8 0 1.7.3 2.3.3.5 0 1.5-.5 2.7-.3C10.5 3.7 11.5 4.7 11.5 6c-.8.3-2 1.3-2 2.8 0 1.8 1.5 2.5 3 2.5-.4.8-.8 1.3-2 1.3C10 12.6 11 11 10.5 10z" fill="currentColor"/></svg>
+                  Apple Pay
+                </button>
+                <button class="filter-pill" id="pm-google" onclick="switchPayment('google',this)" role="tab" aria-selected="false">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 6v2.5h3.4c-.3 1.7-1.8 2.9-3.4 2.9A3.9 3.9 0 013.1 7a3.9 3.9 0 013.9-3.9c1 0 2 .4 2.7 1L11.1 2.6A6.5 6.5 0 007 .5 6.5 6.5 0 00.5 7a6.5 6.5 0 006.5 6.5 5.9 5.9 0 006.2-5.9c0-.4 0-.9-.1-1.3H7z" fill="currentColor"/></svg>
+                  Google Pay
+                </button>
+              </div>
+
+              <!-- Card form -->
+              <div id="card-form">
+                <div style="margin-bottom:14px;">
+                  <label class="input-label" for="card-name">Name on card</label>
+                  <input id="card-name" type="text" class="input-field" placeholder="Alex Thompson" autocomplete="cc-name"/>
+                </div>
+                <div style="margin-bottom:14px;" class="card-input-group">
+                  <label class="input-label" for="card-number">Card number</label>
+                  <input id="card-number" type="text" class="input-field" placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="cc-number" oninput="formatCard(this)"/>
+                  <div class="card-icon" aria-hidden="true">
+                    <svg width="32" height="20" viewBox="0 0 32 20" fill="none"><rect x="0.5" y="0.5" width="31" height="19" rx="3" stroke="#E7E5E4" fill="white"/><path d="M8 13V7l4 6V7M12 13V7M14 7v6l3.5-3.5L21 13V7" stroke="#1C1917" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                  <div>
+                    <label class="input-label" for="card-expiry">Expiry date</label>
+                    <input id="card-expiry" type="text" class="input-field" placeholder="MM / YY" maxlength="7" autocomplete="cc-exp" oninput="formatExpiry(this)"/>
+                  </div>
+                  <div>
+                    <label class="input-label" for="card-cvv">Security code</label>
+                    <input id="card-cvv" type="text" class="input-field" placeholder="CVV" maxlength="4" autocomplete="cc-csc"/>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Apple/Google Pay placeholder -->
+              <div id="alt-pay" style="display:none;padding:20px;border:2px dashed #E7E5E4;border-radius:14px;text-align:center;">
+                <div style="font-size:0.88rem;color:#78716C;">Complete payment with your device's payment method</div>
+              </div>
+
+              <!-- Trust badges -->
+              <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:18px;padding-top:16px;border-top:1px solid #E7E5E4;">
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1L2 3.5v4.2c0 2.88 2.16 5.57 5 6.3C9.84 13.07 12 10.38 12 7.7V3.5L7 1z" stroke="#16a34a" stroke-width="1.2" fill="none"/></svg>
+                  <span style="font-size:0.75rem;color:#78716C;">256-bit SSL encryption</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="1" y="5" width="12" height="8" rx="2" stroke="#78716C" stroke-width="1.2" fill="none"/><path d="M4 5V4a3 3 0 016 0v1" stroke="#78716C" stroke-width="1.2" fill="none"/></svg>
+                  <span style="font-size:0.75rem;color:#78716C;">Secure payment</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.5" stroke="#78716C" stroke-width="1.2" fill="none"/><path d="M4.5 7l1.8 1.8L9.5 5" stroke="#78716C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span style="font-size:0.75rem;color:#78716C;">Free cancellation 48h before</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ─── Right: Order summary ─── -->
+          <div>
+            <div class="summary-card" aria-label="Booking summary">
+              <!-- Listing mini card -->
+              <div style="display:flex;gap:12px;align-items:center;padding-bottom:18px;border-bottom:1px solid #E7E5E4;margin-bottom:18px;">
+                <div style="width:72px;height:72px;border-radius:14px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,#14532d,#16a34a);">
+                  <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=200&h=200&fit=crop&q=75" alt="Rainier View Cedar Barrel sauna" style="width:100%;height:100%;object-fit:cover;" loading="lazy" onerror="this.style.display='none'"/>
+                </div>
+                <div>
+                  <div style="font-family:'Lora',serif;font-size:0.9rem;font-weight:600;color:#1C1917;margin-bottom:3px;">Rainier View Cedar Barrel</div>
+                  <div style="font-size:0.78rem;color:#78716C;margin-bottom:4px;">Ashford, WA · Barrel Sauna</div>
+                  <div class="rating" style="font-size:0.78rem;">
+                    <svg width="10" height="10" viewBox="0 0 11 11" fill="#F97316" aria-hidden="true"><path d="M5.5 1l1.3 2.8 3 .4-2.2 2.1.5 3L5.5 8 3 9.3l.5-3L1.3 4.2l3-.4z"/></svg>
+                    <span class="rating-score" style="font-size:0.78rem;">4.99</span>
+                    <span class="rating-count">(114)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Trip details -->
+              <div style="margin-bottom:18px;">
+                <div style="font-size:0.8rem;font-weight:700;color:#1C1917;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em;">Your trip</div>
+                <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:6px;">
+                  <span style="color:#78716C;">Date</span>
+                  <span id="sum-date" style="color:#1C1917;font-weight:600;">Jun 15, 2025</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:6px;">
+                  <span style="color:#78716C;">Start time</span>
+                  <span style="color:#1C1917;font-weight:600;">12:00 PM</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:6px;">
+                  <span style="color:#78716C;">Duration</span>
+                  <span id="sum-duration" style="color:#1C1917;font-weight:600;">2 hours</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.85rem;">
+                  <span style="color:#78716C;">Guests</span>
+                  <span style="color:#1C1917;font-weight:600;">4 guests</span>
+                </div>
+              </div>
+
+              <!-- Price breakdown -->
+              <div style="background:#FAFAF7;border-radius:14px;padding:16px;margin-bottom:18px;">
+                <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:8px;"><span style="color:#78716C;" id="sum-rate-label">$120 × 2 hrs</span><span style="color:#1C1917;font-weight:600;" id="sum-base">$240</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:8px;"><span style="color:#78716C;">Add-ons</span><span style="color:#1C1917;font-weight:600;" id="sum-addons">+$15</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:8px;"><span style="color:#78716C;">Service fee</span><span style="color:#1C1917;font-weight:600;" id="sum-fee">$25.50</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:8px;"><span style="color:#78716C;">Taxes (8.5%)</span><span style="color:#1C1917;font-weight:600;" id="sum-tax">$21.68</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:0.95rem;font-weight:700;color:#1C1917;border-top:1.5px solid #E7E5E4;padding-top:12px;margin-top:4px;">
+                  <span>Total</span>
+                  <span id="sum-total">$302.18</span>
+                </div>
+              </div>
+
+              <!-- Confirm button -->
+              <button onclick="submitBooking()" class="btn-primary" style="width:100%;justify-content:center;border-radius:16px;padding:16px;font-size:1rem;" id="confirm-btn">
+                Confirm &amp; Pay
+                <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M7 1l6 6-6 6M13 7H2" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <p style="text-align:center;font-size:0.72rem;color:#A8A29E;margin-top:8px;">You won't be charged until after confirmation</p>
+
+              <!-- Cancellation -->
+              <div style="margin-top:14px;display:flex;align-items:flex-start;gap:8px;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;margin-top:1px;" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="#16a34a" stroke-width="1.2" fill="none"/><path d="M5.5 8l1.7 1.7L11 6" stroke="#16a34a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span style="font-size:0.77rem;color:#78716C;line-height:1.5;">Free cancellation until Jun 13, 2025 at 12:00 PM</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ─── Confirmation screen (hidden until submit) ─── -->
+      <div id="confirmation-screen" class="confirmation">
+        <div style="max-width:500px;margin:0 auto;">
+          <!-- Check animation -->
+          <div style="width:80px;height:80px;background:#F0FDF4;border:3px solid #86EFAC;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;" class="check-circle">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M7 18l8 8 14-14" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+
+          <div style="font-family:'Lora',serif;font-size:1.8rem;font-weight:700;color:#1C1917;margin-bottom:8px;">Booking confirmed!</div>
+          <div style="font-size:1rem;color:#78716C;margin-bottom:28px;">Your sauna at Rainier View Cedar Barrel is reserved. Mikael will send check-in details to your email within the hour.</div>
+
+          <!-- Booking ref card -->
+          <div style="background:white;border:1.5px solid #E7E5E4;border-radius:20px;padding:24px;margin-bottom:24px;text-align:left;">
+            <div style="font-size:0.75rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#A8A29E;margin-bottom:14px;">Booking details</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+              <div><div style="font-size:0.75rem;color:#A8A29E;margin-bottom:3px;">Booking ref</div><div style="font-size:0.88rem;font-weight:700;color:#1C1917;">#SS-2025-7841</div></div>
+              <div><div style="font-size:0.75rem;color:#A8A29E;margin-bottom:3px;">Date</div><div style="font-size:0.88rem;font-weight:700;color:#1C1917;">Jun 15, 2025</div></div>
+              <div><div style="font-size:0.75rem;color:#A8A29E;margin-bottom:3px;">Time</div><div style="font-size:0.88rem;font-weight:700;color:#1C1917;">12:00 PM – 2:00 PM</div></div>
+              <div><div style="font-size:0.75rem;color:#A8A29E;margin-bottom:3px;">Total paid</div><div style="font-size:0.88rem;font-weight:700;color:#1C1917;">$302.18</div></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a href="index.html" class="btn-outline" style="border-radius:14px;padding:13px 24px;">Back to home</a>
+            <a href="browse.html" class="btn-primary" style="border-radius:14px;padding:13px 24px;">Browse more saunas</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    let addonsTotal = 15; // birch whisk pre-selected
+
+    function toggleAddon(item, price) {
+      const isSelected = item.classList.contains('selected');
+      item.classList.toggle('selected');
+      item.setAttribute('aria-checked', !isSelected);
+      addonsTotal = isSelected ? addonsTotal - price : addonsTotal + price;
+      recalc();
+    }
+
+    function recalc() {
+      const hours = parseInt(document.getElementById('book-duration').value) || 2;
+      const base = 120 * hours;
+      const fee = Math.round((base + addonsTotal) * 0.1 * 10) / 10;
+      const tax = Math.round((base + addonsTotal + fee) * 0.085 * 100) / 100;
+      const total = (base + addonsTotal + fee + tax).toFixed(2);
+
+      if (document.getElementById('sum-base')) {
+        document.getElementById('sum-rate-label').textContent = `$120 × ${hours} hrs`;
+        document.getElementById('sum-base').textContent = '$' + base;
+        document.getElementById('sum-addons').textContent = '+$' + addonsTotal;
+        document.getElementById('sum-fee').textContent = '$' + fee.toFixed(2);
+        document.getElementById('sum-tax').textContent = '$' + tax.toFixed(2);
+        document.getElementById('sum-total').textContent = '$' + total;
+        const dur = document.getElementById('sum-duration');
+        if (dur) dur.textContent = hours + ' hour' + (hours > 1 ? 's' : '');
+      }
+    }
+
+    function selectDay(el, dateStr) {
+      document.querySelectorAll('.cal-day').forEach(d => {
+        if (!d.classList.contains('disabled')) {
+          d.classList.remove('selected');
+          d.removeAttribute('aria-selected');
+        }
+      });
+      el.classList.add('selected');
+      el.setAttribute('aria-selected', 'true');
+      if (document.getElementById('sum-date')) {
+        document.getElementById('sum-date').textContent = dateStr;
+      }
+    }
+
+    function selectTime(el) {
+      document.querySelectorAll('.time-slot:not(.unavailable)').forEach(t => {
+        t.classList.remove('selected');
+        t.setAttribute('aria-pressed','false');
+      });
+      el.classList.add('selected');
+      el.setAttribute('aria-pressed','true');
+    }
+
+    function switchPayment(mode, btn) {
+      document.querySelectorAll('.filter-pill[id^="pm-"]').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected','true');
+      document.getElementById('card-form').style.display = mode === 'card' ? 'block' : 'none';
+      document.getElementById('alt-pay').style.display = mode !== 'card' ? 'block' : 'none';
+    }
+
+    function formatCard(input) {
+      let v = input.value.replace(/\D/g,'').substring(0,16);
+      input.value = v.match(/.{1,4}/g)?.join(' ') || v;
+    }
+
+    function formatExpiry(input) {
+      let v = input.value.replace(/\D/g,'');
+      if (v.length >= 2) v = v.substring(0,2) + ' / ' + v.substring(2,4);
+      input.value = v;
+    }
+
+    function prevMonth() {}
+    function nextMonth() {}
+
+    function submitBooking() {
+      const btn = document.getElementById('confirm-btn');
+      btn.textContent = 'Processing...';
+      btn.disabled = true;
+      btn.style.opacity = '0.75';
+
+      setTimeout(() => {
+        document.getElementById('booking-form-container').style.display = 'none';
+        const conf = document.getElementById('confirmation-screen');
+        conf.classList.add('show');
+        conf.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 1800);
+    }
+
+    // Init
+    recalc();
+  </script>
+</body>
+</html>
